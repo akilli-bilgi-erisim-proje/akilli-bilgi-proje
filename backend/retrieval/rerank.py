@@ -5,7 +5,9 @@ from threading import Lock
 from typing import Any
 import numpy as np
 
-DEFAULT_MODEL = "BAAI/bge-reranker-v2-m3"
+from .. import config
+
+DEFAULT_MODEL = config.RERANK_MODEL
 
 
 class CrossEncoderReranker:

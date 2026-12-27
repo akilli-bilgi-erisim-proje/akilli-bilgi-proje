@@ -7,6 +7,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from math import fsum
 
+from .. import config
+
 
 @dataclass(frozen=True)
 class FusedHit:
@@ -20,7 +22,7 @@ class FusedHit:
 def reciprocal_rank_fusion(
     rankings: Mapping[str, Sequence[str]],
     *,
-    k: int = 60,
+    k: int = config.RRF_K,
     top_k: int | None = None,
 ) -> list[FusedHit]:
     """Return documents ordered by the sum of 1 / (k + rank).

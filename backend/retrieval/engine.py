@@ -12,6 +12,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Protocol
 
+from .. import config
 from .fusion import reciprocal_rank_fusion
 
 MODES = ("bm25", "dense", "hybrid", "hybrid_rerank")
@@ -20,7 +21,7 @@ FIELDS = ("title", "institution", "city", "tender_type", "procedure",
 
 
 class Retriever(Protocol):
-    def search(self, query: str, k: int = 200) -> list[tuple[str, float]]: ...
+    def search(self, query: str, k: int = config.CHUNK_DEPTH) -> list[tuple[str, float]]: ...
 
 
 class Reranker(Protocol):
@@ -83,8 +84,8 @@ def _ms(start):
 
 class SearchEngine:
     def __init__(self, corpus: Corpus, bm25: Retriever, dense: Retriever,
-                 reranker: Reranker, *, candidate_depth: int = 200,
-                 rrf_k: int = 60, rerank_depth: int = 30):
+                 reranker: Reranker, *, candidate_depth: int = config.CHUNK_DEPTH,
+                 rrf_k: int = config.RRF_K, rerank_depth: int = config.RERANK_DEPTH):
         if type(candidate_depth) is not int or candidate_depth <= 0:
             raise ValueError("candidate_depth must be positive")
         if type(rrf_k) is not int or rrf_k < 0:
@@ -98,8 +99,8 @@ class SearchEngine:
     def from_indexes(cls, *, docs_path: Path, chunks_path: Path,
                      bm25_index_path: Path, dense_index_path: Path,
                      device: str | None = None, reranker_model: str | None = None,
-                     reranker_revision: str | None = None, candidate_depth: int = 200,
-                     rrf_k: int = 60, rerank_depth: int = 30) -> SearchEngine:
+                     reranker_revision: str | None = None, candidate_depth: int = config.CHUNK_DEPTH,
+                     rrf_k: int = config.RRF_K, rerank_depth: int = config.RERANK_DEPTH) -> SearchEngine:
         """Load a shared corpus plus both checked indexes once at API startup."""
         from .bm25 import BM25Retriever
         from .dense import DenseRetriever

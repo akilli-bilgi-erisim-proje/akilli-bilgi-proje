@@ -13,7 +13,9 @@ from typing import Any
 
 import numpy as np
 
-DEFAULT_MODEL = "intfloat/multilingual-e5-base"
+from .. import config
+
+DEFAULT_MODEL = config.EMBED_MODEL
 HASH_SCHEME = "ordered-json-utf8-lf-v1"
 
 
@@ -102,7 +104,7 @@ class DenseRetriever:
         return cls(chunk_ids, fingerprint, encoder, index, faiss_module,
                    model_name, revision, batch_size)
 
-    def search(self, query: str, k: int = 200) -> list[tuple[str, float]]:
+    def search(self, query: str, k: int = config.CHUNK_DEPTH) -> list[tuple[str, float]]:
         if type(k) is not int or k < 0:
             raise ValueError("k must be a non-negative integer")
         if not isinstance(query, str):
