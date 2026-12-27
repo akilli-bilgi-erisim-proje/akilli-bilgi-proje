@@ -41,6 +41,16 @@ Nihai veri eklenene kadar örnek veriyle çalışmak için (macOS/Linux):
 export TENDERAI_DATA_DIR=data/sample
 ```
 
+## Veriyi hazırlama
+
+```bash
+uv run python -m backend.ingest.fetch_izmir    # açık veriyi data/raw klasörüne indirir
+uv run python -m backend.ingest.prepare        # data/processed altında docs.jsonl ve chunks.jsonl üretir
+```
+
+Servis istek sınırı uyguladığı için indirme yavaş yapılır. `prepare`, veri sürümünü karşılaştırmak için iki dosyanın SHA-256 değerini yazar.
+Veri dondurulduktan sonra bu adımlar yeniden çalıştırılmaz, çünkü kaynak zamanla değişir.
+
 ## BM25 indeksi
 
 ```bash
@@ -65,6 +75,6 @@ uv run python -m unittest discover -s tests
 
 ## Veri kaynağı
 
-Örnek veri İzmir Büyükşehir Belediyesi'nin
-[Sonuçlanan İhale Bilgileri](https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri) veri setinden alındı
+Veri, İzmir Büyükşehir Belediyesi'nin
+[Sonuçlanan İhale Bilgileri](https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri) veri setinden alınır
 ([CC BY 4.0](https://acikveri.bizizmir.com/tr/license)). Ayrıntılar: [data/sample/KAYNAK.md](data/sample/KAYNAK.md)
