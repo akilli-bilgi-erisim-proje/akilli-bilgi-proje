@@ -19,7 +19,7 @@ from .engine import Corpus
 
 DEPENDENCIES = {
     "numpy": "numpy", "scipy": "scipy", "torch": "torch",
-    "faiss": "faiss-cpu", "sentence_transformers": "sentence-transformers",
+    "sentence_transformers": "sentence-transformers", "faiss": "faiss-cpu",
 }
 
 

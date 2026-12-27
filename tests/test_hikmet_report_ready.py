@@ -5,7 +5,7 @@ import unittest
 
 from backend.eval.run_experiments import make_variants, run_suite, _write_csv
 from backend.eval.report_tables import load_verified_run, render_report
-from backend.retrieval.preflight import check_dense_manifest, ordered_hash
+from backend.retrieval.preflight import DEPENDENCIES, check_dense_manifest, ordered_hash
 from backend.retrieval.engine import Corpus, FIELDS
 from backend.eval.dataset_gate import file_sha256
 from dataclasses import asdict
@@ -19,6 +19,9 @@ class ReportFixtureEngine:
 
 
 class ReportReadyTest(unittest.TestCase):
+    def test_preflight_checks_sentence_transformers_before_faiss(self):
+        self.assertLess(list(DEPENDENCIES).index("sentence_transformers"), list(DEPENDENCIES).index("faiss"))
+
     @staticmethod
     def make_test_run(path):
         queries = []
