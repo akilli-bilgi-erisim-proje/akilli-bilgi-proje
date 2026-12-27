@@ -1,0 +1,55 @@
+# TenderAI
+
+Kamu ihalelerinde doğal dille arama yapan hibrit bilgi erişim sistemi. BM25 ve anlamsal aramayı RRF ile birleştirir,
+sonuçları cross-encoder ile yeniden sıralar ve yerel bir dil modeliyle kaynak gösteren cevaplar üretir.
+
+> Geliştirme aşamasında. Modüller ayrı PR'larla ekleniyor.
+
+## Ekip ve modüller
+
+| Üye | Modüller |
+|---|---|
+| Enes Gülenç | `backend/ingest`, Türkçe ön işleme ve BM25 (`backend/retrieval`), etiketleme (`backend/eval`) |
+| Hikmet Özdemir | FAISS, RRF, reranker, arama motoru (`backend/retrieval`), metrikler ve deneyler (`backend/eval`) |
+| Efe Dizici | `backend/rag`, `backend/api`, `frontend`, insan-LLM uyumu ve grafikler (`backend/eval`) |
+
+## Kurulum
+
+Gereksinimler: [uv](https://docs.astral.sh/uv/), Node.js 24 ve üstü, [Ollama](https://ollama.com). Python 3.12'yi uv kendisi kurar.
+
+```bash
+uv sync
+```
+
+uv kullanmadan, Python 3.12 ile:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+`requirements.txt` elle düzenlenmez. Bağımlılık değişince yeniden üretilir:
+
+```bash
+uv export --no-hashes --no-dev -o requirements.txt
+```
+
+Nihai veri eklenene kadar örnek veriyle çalışmak için (macOS/Linux):
+
+```bash
+export TENDERAI_DATA_DIR=data/sample
+```
+
+## Çalışma kuralları
+
+- Herkes kendi hesabından ve kendi branch'inden çalışır, `main`'e PR ile girilir.
+- PR'ları sırayla inceliyoruz: Enes'inkini Hikmet, Hikmet'inkini Efe, Efe'ninkini Enes.
+- Önceki çalışmadan alınan kod PR açıklamasında belirtilir.
+- Veri formatı: [docs/VERI-FORMATI.md](docs/VERI-FORMATI.md)
+
+## Veri kaynağı
+
+Örnek veri İzmir Büyükşehir Belediyesi'nin
+[Sonuçlanan İhale Bilgileri](https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri) veri setinden alındı
+([CC BY 4.0](https://acikveri.bizizmir.com/tr/license)). Ayrıntılar: [data/sample/KAYNAK.md](data/sample/KAYNAK.md)

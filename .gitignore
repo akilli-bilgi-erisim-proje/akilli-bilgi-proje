@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+dist/
+.env
+# Ham veri ve indeksler yeniden üretilebilir
+data/raw/*
+data/index/*
+!data/**/.gitkeep
