@@ -2,6 +2,7 @@ import { useState } from 'react'
 import SearchPage from './features/search/SearchPage'
 import ComparePage from './features/compare/ComparePage'
 import AskPage from './features/ask/AskPage'
+import { apiCompare } from './api'
 
 function App() {
   // Açık sekmenin adı: 'search', 'compare' ya da 'ask'
@@ -22,7 +23,7 @@ function App() {
       </nav>
 
       {tab === 'search' && <SearchPage />}
-      {tab === 'compare' && <ComparePage />}
+      {tab === 'compare' && <ComparePage loadComparison={apiCompare} />}
       {tab === 'ask' && <AskPage />}
     </>
   )
