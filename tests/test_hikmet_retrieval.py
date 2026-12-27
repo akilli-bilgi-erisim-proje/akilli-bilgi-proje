@@ -9,7 +9,7 @@ from threading import Barrier
 import unittest
 import numpy as np
 
-from backend.retrieval.dense import DenseRetriever, corpus_fingerprint
+from backend.retrieval.dense import DenseRetriever, corpus_fingerprint, _dependencies
 from backend.retrieval.rerank import CrossEncoderReranker
 from backend.retrieval.engine import Corpus, SearchEngine, MODES, FIELDS
 
@@ -70,6 +70,27 @@ class FakeCrossEncoder:
 
 
 class AdapterTests(unittest.TestCase):
+    def test_encoder_initializes_before_faiss_import(self):
+        import builtins
+        events = []
+        real_import = builtins.__import__
+        class Encoder:
+            def __init__(self, *args, **kwargs):
+                events.append("encoder_init")
+        def importing(name, *args, **kwargs):
+            if name == "sentence_transformers":
+                events.append("sentence_transformers_import")
+                return SimpleNamespace(SentenceTransformer=Encoder)
+            if name == "faiss":
+                events.append("faiss_import")
+                return FakeFaiss
+            return real_import(name, *args, **kwargs)
+        with patch("builtins.__import__", side_effect=importing):
+            encoder, faiss = _dependencies("model", None, "cpu", None, None)
+        self.assertEqual(events, ["sentence_transformers_import", "encoder_init", "faiss_import"])
+        self.assertEqual(encoder.max_seq_length, 512)
+        self.assertIs(faiss, FakeFaiss)
+
     def test_e5_prefix_and_exact_score(self):
         enc = FakeEncoder()
         d = DenseRetriever.build(["a", "b"], ["fuel", "transport"],

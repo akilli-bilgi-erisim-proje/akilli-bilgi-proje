@@ -59,8 +59,6 @@ def _encode(encoder: Any, inputs: list[str], batch_size: int) -> np.ndarray:
 
 def _dependencies(model_name: str, revision: str | None, device: str | None,
                   encoder: Any, faiss_module: Any) -> tuple[Any, Any]:
-    if faiss_module is None:
-        import faiss as faiss_module
     if encoder is None:
         from sentence_transformers import SentenceTransformer
         kwargs = {}
@@ -70,6 +68,9 @@ def _dependencies(model_name: str, revision: str | None, device: str | None,
             kwargs["device"] = device
         encoder = SentenceTransformer(model_name, **kwargs)
         encoder.max_seq_length = 512
+    # Initialize the encoder first; FAISS-first loading has caused macOS crashes.
+    if faiss_module is None:
+        import faiss as faiss_module
     return encoder, faiss_module
 
 
