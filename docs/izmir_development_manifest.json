@@ -1,0 +1,20 @@
+{
+  "dataset_id": "izmir-development-20261227-r1",
+  "purpose": "development",
+  "decision_status": "confirmed",
+  "source_description": "İzmir Büyükşehir Belediyesi — Sonuçlanan İhale Bilgileri / https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri",
+  "permission_basis": "İzmir Büyükşehir Belediyesi Açık Veri Lisansı, CC BY 4.0. Enes’in PR #1 içindeki data/sample geliştirme verisi; SHA-256 değerleri yerel düzeltme kopyasıyla birebir eşleşiyor. Nihai korpus onayı değildir.",
+  "docs_sha256": "17f4e9c09bbcb7c9845a0d2c8b50921f5a29d0d00b596318170c2168166a8f52",
+  "chunks_sha256": "17a370901c40d3ae2de82eef8165b84f0eb61cff9731f909e87f1d03593b42a2",
+  "corpus_sha256": "aa411a2b0bf0f5e72c44aeb65ec492b27e3df7bc027458548b5d75e770087946",
+  "doc_count": 15,
+  "chunk_count": 15,
+  "source_attribution": {
+    "label": "İzmir Büyükşehir Belediyesi — Sonuçlanan İhale Bilgileri",
+    "sourceUrl": "https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri",
+    "licenseLabel": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/deed.tr",
+    "changes": "Enes’in geliştirme örneğinde 0 kimlikli kayıt çıkarıldı, 15 kayıt ortak biçimde kaldı ve detay URL kalıbı uygulandı. Karşılaştırma örnek sıraları/skorları kurgusaldır; süre ölçülmedi.",
+    "fallbackUrl": "https://eislem.izmir.bel.tr/tr/IhaleSonuclari"
+  }
+}
