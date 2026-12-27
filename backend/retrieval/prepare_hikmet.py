@@ -3,6 +3,8 @@ from argparse import ArgumentParser
 import json
 from pathlib import Path
 
+from .. import config
+
 from .dense import DenseRetriever, DEFAULT_MODEL
 from .engine import Corpus, SearchEngine, MODES
 from .rerank import DEFAULT_MODEL as DEFAULT_RERANKER
@@ -30,8 +32,8 @@ def main():
     verify.add_argument("--reranker-revision")
     verify.add_argument("--query", action="append", required=True)
     verify.add_argument("--k", type=int, default=10)
-    verify.add_argument("--rerank-depth", type=int, default=30)
-    verify.add_argument("--candidate-depth", type=int, default=200)
+    verify.add_argument("--rerank-depth", type=int, default=config.RERANK_DEPTH)
+    verify.add_argument("--candidate-depth", type=int, default=config.CHUNK_DEPTH)
     verify.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "build":

@@ -19,6 +19,7 @@ import platform
 from statistics import fmean, median
 from typing import Callable
 
+from .. import config
 from .metrics import evaluate_query
 from .query_checks import validate_no_overlap_queries
 from .dataset_gate import validate_final_dataset
@@ -42,7 +43,7 @@ class Variant:
     reranker_revision: str | None = None
 
 
-def make_variants(*, rrf_k=60, depth=30, rrf_values=(10, 30, 60, 100),
+def make_variants(*, rrf_k=config.RRF_K, depth=config.RERANK_DEPTH, rrf_values=(10, 30, 60, 100),
                   depths=(10, 20, 30, 50), models=((DEFAULT_MODEL, None), (ALTERNATE_RERANKER, None))):
     if not models or len(set(models)) != len(models):
         raise ValueError("at least one unique reranker model/revision is required")
@@ -273,12 +274,12 @@ def main():
     for key in ("docs", "chunks", "queries", "qrels", "bm25-index", "dense-index", "dataset-manifest", "output-dir"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--candidate-depth", type=int, default=200)
+    parser.add_argument("--candidate-depth", type=int, default=config.CHUNK_DEPTH)
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--mrr-cutoff", type=int, default=10)
     parser.add_argument("--threshold", type=int, choices=(1, 2), default=1)
-    parser.add_argument("--rrf-k", type=int, default=60)
-    parser.add_argument("--rerank-depth", type=int, default=30)
+    parser.add_argument("--rrf-k", type=int, default=config.RRF_K)
+    parser.add_argument("--rerank-depth", type=int, default=config.RERANK_DEPTH)
     parser.add_argument("--rrf-values", type=int, nargs="+", default=[10,30,60,100])
     parser.add_argument("--rerank-depths", type=int, nargs="+", default=[10,20,30,50])
     parser.add_argument("--reranker", action="append", help="MODEL@REVISION; repeat for model ablation, first is baseline")

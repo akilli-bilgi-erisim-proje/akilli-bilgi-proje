@@ -50,6 +50,20 @@ uv run python -m backend.retrieval.build_bm25 --stem all    # gövdeleme deneyi 
 
 İndeksler `data/index/bm25_<gövdeleme>` klasörüne yazılır. Veri değişirse yeniden oluşturulmalıdır, eski indeks yüklenmez.
 
+## Dense indeks
+
+Örnek veride, önce kullanılmayan bir indeks klasörü seçerek:
+
+```bash
+uv run python -m backend.retrieval.prepare_hikmet build \
+  --docs data/sample/docs.jsonl --chunks data/sample/chunks.jsonl \
+  --dense-index data/index/dense_e5 --device cpu
+```
+
+Komut E5 modelini indirip FAISS indeksi oluşturur. İndeks klasörü önceden
+var olmamalıdır; veri veya model değişirse ayrı bir indeks oluşturun. Nihai
+veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
+
 ## Testler
 
 ```bash
@@ -68,3 +82,4 @@ uv run python -m unittest discover -s tests
 Örnek veri İzmir Büyükşehir Belediyesi'nin
 [Sonuçlanan İhale Bilgileri](https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri) veri setinden alındı
 ([CC BY 4.0](https://acikveri.bizizmir.com/tr/license)). Ayrıntılar: [data/sample/KAYNAK.md](data/sample/KAYNAK.md)
+
