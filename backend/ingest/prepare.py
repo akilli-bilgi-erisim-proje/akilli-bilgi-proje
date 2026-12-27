@@ -37,25 +37,38 @@ def clean_ikn(value: str | None) -> str:
     return ikn if re.fullmatch(r"\d{4}/\d+", ikn) else ""
 
 
+def is_inactive(row: dict) -> bool:
+    return bool(row.get("SilindiMi")) or not row.get("AktifMi", True)
+
+
 def select_records(rows: list[dict]) -> tuple[list[dict], Counter]:
-    """Her IhaleId için en güncel kaydı seçer. API kayıtları yineler ve 0 kimlikli kaydı her sayfada gönderir."""
+    """Her IhaleId için en güncel kaydı seçer, ardından silinmiş, pasif ve başlıksız olanları eler.
+
+    API kayıtları yineler ve 0 kimlikli kaydı her sayfada gönderir. Eleme seçimden sonra yapılır:
+    en güncel hali pasif olan bir ihalenin eski, aktif kopyası kullanılmaz.
+    """
     stats: Counter = Counter()
-    best: dict[int, tuple] = {}
+    latest: dict[int, tuple] = {}
     for row in rows:
         if not row["IhaleId"]:
             stats["sifir_kimlik"] += 1
-        elif row.get("SilindiMi") or not row.get("AktifMi", True):
+            continue
+        # Tarih eşitse önce pasif kayıt, sonra içerik esas alınır: seçim satır sırasına bağlı kalmaz.
+        key = (row.get("GuncellenmeTarihi") or "", is_inactive(row), json.dumps(row, sort_keys=True, ensure_ascii=False))
+        old = latest.get(row["IhaleId"])
+        stats["yinelenen"] += old is not None
+        if old is None or key > old[0]:
+            latest[row["IhaleId"]] = (key, row)
+    kept = []
+    for ihale_id in sorted(latest):
+        row = latest[ihale_id][1]
+        if is_inactive(row):
             stats["silinmis_veya_pasif"] += 1
         elif not clean(row.get("IhaleTanimi")):
             stats["basliksiz"] += 1
         else:
-            # Tarih eşitse içerik karşılaştırılır: seçim, satırların geliş sırasına bağlı kalmaz.
-            key = (row.get("GuncellenmeTarihi") or "", json.dumps(row, sort_keys=True, ensure_ascii=False))
-            old = best.get(row["IhaleId"])
-            stats["yinelenen"] += old is not None
-            if old is None or key > old[0]:
-                best[row["IhaleId"]] = (key, row)
-    return [best[i][1] for i in sorted(best)], stats
+            kept.append(row)
+    return kept, stats
 
 
 def to_doc(row: dict) -> dict:

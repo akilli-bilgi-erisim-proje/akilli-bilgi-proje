@@ -30,21 +30,32 @@ class FetchTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             fetch_page(self.client(lambda _: httpx.Response(503)), 1, retries=2, sleep=lambda _: None)
 
-    def test_all_pages_are_read_and_private_fields_dropped(self):
+    @staticmethod
+    def pages(*sizes, total=99):
+        """Her sayfada istenen sayıda ihale ve servisin yinelediği 0 kimlikli kayıt; sonrası yalnızca 0 kaydı."""
         def handler(request):
             page = int(request.url.params["sayfano"])
-            return httpx.Response(200, json={"ihaleler": [record(page, KullaniciIp="10.0.0.1", KullaniciId=5)],
-                                             "toplamKayitSayisi": 41})
-        rows = fetch_all(self.client(handler), sleep=lambda _: None)
-        self.assertEqual([r["IhaleId"] for r in rows], [1, 2, 3])
+            size = sizes[page - 1] if page <= len(sizes) else 0
+            rows = [record(page * 100 + i, KullaniciIp="10.0.0.1", KullaniciId=5) for i in range(size)]
+            return httpx.Response(200, json={"ihaleler": rows + [record(0)], "toplamKayitSayisi": total})
+        return FetchTests.client(handler)
+
+    def test_reads_until_data_ends_not_until_reported_total(self):
+        rows, total = fetch_all(self.pages(20, 20, 5, total=21), sleep=lambda _: None)
+        self.assertEqual((sum(r["IhaleId"] != 0 for r in rows), total), (45, 21))
         self.assertFalse({"KullaniciIp", "KullaniciId"} & set(rows[0]))
 
-    def test_empty_page_is_an_error(self):
-        def handler(request):
-            rows = [record()] if request.url.params["sayfano"] == "1" else []
-            return httpx.Response(200, json={"ihaleler": rows, "toplamKayitSayisi": 40})
+    def test_last_page_may_be_full(self):
+        rows, _ = fetch_all(self.pages(20, 20), sleep=lambda _: None)
+        self.assertEqual(sum(r["IhaleId"] != 0 for r in rows), 40)
+
+    def test_short_middle_page_is_an_error(self):
+        with self.assertRaisesRegex(RuntimeError, "sayfa 2 eksik"):
+            fetch_all(self.pages(20, 19, 20), sleep=lambda _: None)
+
+    def test_no_data_is_an_error(self):
         with self.assertRaises(RuntimeError):
-            fetch_all(self.client(handler), sleep=lambda _: None)
+            fetch_all(self.pages(), sleep=lambda _: None)
 
 
 class PrepareTests(unittest.TestCase):
@@ -70,6 +81,14 @@ class PrepareTests(unittest.TestCase):
         for seed in range(5):
             random.Random(seed).shuffle(rows)
             self.assertEqual(select_records(rows)[0], expected)
+
+    def test_newest_inactive_copy_removes_the_tender(self):
+        old, new = record(7), record(7, AktifMi=False, GuncellenmeTarihi="2026-12-05T00:00:00")
+        for rows in ([old, new], [new, old]):
+            kept, stats = select_records(rows)
+            self.assertEqual((kept, stats["silinmis_veya_pasif"]), ([], 1))
+        reactivated = [record(7, SilindiMi=True), record(7, GuncellenmeTarihi="2026-12-05T00:00:00")]
+        self.assertEqual(len(select_records(reactivated)[0]), 1)
 
     def test_ikn_cleaning(self):
         self.assertEqual(clean_ikn("2024//1339543"), "2024/1339543")

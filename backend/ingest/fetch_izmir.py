@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import time
 from pathlib import Path
@@ -24,6 +23,7 @@ from backend import config
 
 API_URL = "https://openapi.izmir.bel.tr/api/ibb/ihalesonuclari"
 PAGE_SIZE = 20  # servisin izin verdiği en yüksek değer
+MAX_PAGES = 2000  # sonsuz döngüye karşı üst sınır
 RAW_FILE = config.DATA / "raw" / "izmir_ihaleler.jsonl"
 DROPPED_FIELDS = ("KullaniciIp", "KullaniciId", "KullaniciBirimId")
 RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -48,22 +48,39 @@ def fetch_page(client: httpx.Client, page: int, *, retries: int = 5, sleep=time.
     raise RuntimeError(f"sayfa {page} alınamadı: {reason}")
 
 
-def fetch_all(client: httpx.Client, *, delay: float = 1.0, sleep=time.sleep) -> list[dict]:
-    first = fetch_page(client, 1, sleep=sleep)
-    total = first["toplamKayitSayisi"]
-    pages = math.ceil(total / PAGE_SIZE)
-    rows = list(first["ihaleler"])
-    for page in range(2, pages + 1):
-        sleep(delay)
+def fetch_all(client: httpx.Client, *, delay: float = 1.0, sleep=time.sleep) -> tuple[list[dict], int]:
+    """Veri bitene kadar bütün sayfaları okur; satırları ve servisin bildirdiği toplamı döndürür.
+
+    Sayfa sayısı `toplamKayitSayisi` değerinden hesaplanamaz: servis ihalelerin çoğunu iki kez gönderir.
+    Her sayfada ayrıca 0 kimlikli bir kayıt vardır; veri bittiğinde yalnızca o gelir. Son sayfa dışındaki
+    her sayfada 0 kimlikli kayıt hariç tam PAGE_SIZE satır olmalıdır, değilse sayfa eksik gelmiştir.
+
+    Servis, bildirdiği toplamdaki bazı ihaleleri hiçbir sayfada listelemez (27.12.2026: 2.432 yerine 2.262).
+    Bu yüzden iki sayının farklı olması hata sayılmaz, yalnızca ekrana yazılır.
+    """
+    rows: list[dict] = []
+    total = previous = None
+    for page in range(1, MAX_PAGES + 1):
+        if page > 1:
+            sleep(delay)
         data = fetch_page(client, page, sleep=sleep)
-        if data["toplamKayitSayisi"] != total:
+        if total not in (None, data["toplamKayitSayisi"]):
             raise RuntimeError("indirme sırasında kaynak değişti, yeniden çalıştırın")
-        if not data["ihaleler"]:
-            raise RuntimeError(f"sayfa {page} boş geldi")
+        total = data["toplamKayitSayisi"]
+        count = sum(bool(row["IhaleId"]) for row in data["ihaleler"])
+        if count > PAGE_SIZE:
+            raise RuntimeError(f"sayfa {page}: beklenenden fazla kayıt ({count})")
+        if count and previous is not None and previous < PAGE_SIZE:
+            raise RuntimeError(f"sayfa {page - 1} eksik geldi: {previous}/{PAGE_SIZE} kayıt")
+        if not count:
+            if not rows:
+                raise RuntimeError("servis hiç ihale döndürmedi")
+            return [{k: v for k, v in row.items() if k not in DROPPED_FIELDS} for row in rows], total
         rows += data["ihaleler"]
+        previous = count
         if page % 20 == 0:
-            print(f"  {page}/{pages} sayfa", flush=True)
-    return [{k: v for k, v in row.items() if k not in DROPPED_FIELDS} for row in rows]
+            print(f"  {page} sayfa", flush=True)
+    raise RuntimeError(f"{MAX_PAGES} sayfada veri bitmedi")
 
 
 def main() -> None:
@@ -73,12 +90,13 @@ def main() -> None:
     args = ap.parse_args()
 
     with httpx.Client(timeout=30) as client:
-        rows = fetch_all(client, delay=args.delay)
+        rows, total = fetch_all(client, delay=args.delay)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.output.with_suffix(".tmp")
     tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     os.replace(tmp, args.output)
-    print(f"{len(rows)} satır -> {args.output}")
+    unique = len({r["IhaleId"] for r in rows if r["IhaleId"]})
+    print(f"{len(rows)} satır, {unique} tekil ihale (servisin bildirdiği toplam: {total}) -> {args.output}")
 
 
 if __name__ == "__main__":
