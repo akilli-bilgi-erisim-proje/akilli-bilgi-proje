@@ -41,6 +41,21 @@ Nihai veri eklenene kadar örnek veriyle çalışmak için (macOS/Linux):
 export TENDERAI_DATA_DIR=data/sample
 ```
 
+## BM25 indeksi
+
+```bash
+uv run python -m backend.retrieval.build_bm25               # snowball
+uv run python -m backend.retrieval.build_bm25 --stem all    # gövdeleme deneyi için üç indeks
+```
+
+İndeksler `data/index/bm25_<gövdeleme>` klasörüne yazılır. Veri değişirse yeniden oluşturulmalıdır, eski indeks yüklenmez.
+
+## Testler
+
+```bash
+uv run python -m unittest discover -s tests
+```
+
 ## Çalışma kuralları
 
 - Herkes kendi hesabından ve kendi branch'inden çalışır, `main`'e PR ile girilir.
