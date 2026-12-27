@@ -52,6 +52,12 @@ class Bm25Tests(unittest.TestCase):
         self.assertEqual(len(self.built.search("alımı", 2)), 2)
         self.assertEqual(self.built.search("zzzz"), [])
 
+    def test_invalid_k_is_rejected(self):
+        for k in (-1, 2.5, True, None):
+            with self.assertRaises(ValueError):
+                self.built.search("alımı", k)
+        self.assertEqual(self.built.search("alımı", 0), [])
+
     def test_changed_ids_are_rejected(self):
         for ids in (self.ids[::-1], self.ids[:-1]):
             with self.assertRaises(ValueError):
@@ -63,7 +69,7 @@ class Bm25Tests(unittest.TestCase):
 
     def test_missing_fingerprint_is_rejected(self):
         (self.path / "fingerprint.json").unlink()
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "build_bm25"):
             BM25Retriever.load(self.path, self.ids, self.texts)
 
     def test_duplicate_chunk_ids_are_rejected(self):

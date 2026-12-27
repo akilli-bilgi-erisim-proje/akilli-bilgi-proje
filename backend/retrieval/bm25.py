@@ -41,7 +41,7 @@ class BM25Retriever:
         """ID'leri ve sırasını her zaman, `texts` verilirse metinleri de indeksle karşılaştırır."""
         fp_file = path / FINGERPRINT_FILE
         if not fp_file.exists():
-            raise ValueError(f"{path}: parmak izi yok, indeksi yeniden oluşturun (backend.retrieval.build_index)")
+            raise ValueError(f"{path}: parmak izi yok, indeksi yeniden oluşturun (backend.retrieval.build_bm25)")
         saved = json.loads(fp_file.read_text())
         if saved["ids_sha256"] != fingerprint(chunk_ids):
             raise ValueError(f"{path}: parça ID'leri veya sırası değişmiş, indeksi yeniden oluşturun")
@@ -51,6 +51,10 @@ class BM25Retriever:
         return cls(chunk_ids, model, (path / "meta.txt").read_text().strip(), saved)
 
     def search(self, query: str, k: int = config.CHUNK_DEPTH) -> list[tuple[str, float]]:
+        if type(k) is not int or k < 0:
+            raise ValueError("k negatif olmayan bir tam sayı olmalı")
+        if k == 0:
+            return []
         vocab = self.model.vocab_dict
         q = [t for t in analyze(query, self.stem_mode) if t in vocab]
         if not q:
