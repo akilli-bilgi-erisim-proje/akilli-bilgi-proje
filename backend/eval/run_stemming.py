@@ -12,6 +12,9 @@
 Kesinlik, duyarlılık ve MRR iki eşikle verilir: 1 (1 ve 2 puanı ilgili) ve 2 (yalnızca 2 puanı ilgili).
 NDCG puanların derecesini kullandığı için eşikten etkilenmez.
 
+Girdiler etiketleme havuzuyla uyuşmuyorsa veya ilk 10 sonuçta puansız ihale varsa sonuç yazılmaz.
+Yazılan çıktı `labeling check` ile de denetlenebilir.
+
 Kullanım:
     uv run python -m backend.eval.run_stemming --output-dir docs/results/govdeleme
 """
@@ -19,12 +22,14 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict
 from itertools import combinations
 from pathlib import Path
 from statistics import fmean
 
 from backend import config
 from backend.eval.dataset_gate import validate_final_dataset
+from backend.eval.labeling import STEM_MODES, file_sha256, find_problems, load_pool, load_qrels
 from backend.eval.query_checks import validate_no_overlap_queries
 from backend.eval.run_experiments import (Variant, _packages, _read_jsonl, _sha, _write_csv, evaluate_variant,
                                           summarize, validate_final_inputs)
@@ -33,9 +38,14 @@ from backend.retrieval.bm25 import BM25Retriever
 from backend.retrieval.engine import Corpus, SearchEngine
 from backend.retrieval.text_tr import analyze
 
-STEM_MODES = ("none", "snowball", "prefix5")
 MODES = ("bm25", "hybrid")
 THRESHOLDS = (1, 2)
+
+
+def variants(engines: dict[str, SearchEngine]) -> dict[str, list[Variant]]:
+    """Gövdeleme seçeneği başına ölçülen ayarlar. Yeniden sıralama kullanılmadığı için modeli boştur."""
+    return {stem: [Variant(f"{mode}_{stem}", "stem", mode, engine.rrf_k, engine.rerank_depth, "") for mode in MODES]
+            for stem, engine in engines.items()}
 
 
 def run_stemming(engines: dict[str, SearchEngine], queries: list[dict], qrels: dict) -> tuple[list[dict], list[dict]]:
@@ -43,11 +53,10 @@ def run_stemming(engines: dict[str, SearchEngine], queries: list[dict], qrels: d
     per_query, summary = [], []
     for threshold in THRESHOLDS:
         rows = []
-        for mode in MODES:
-            for stem, engine in engines.items():
-                spec = Variant(f"{mode}_{stem}", "stem", mode, engine.rrf_k, engine.rerank_depth, "")
+        for stem, specs in variants(engines).items():
+            for spec in specs:
                 rows += [{**row, "stem": stem} for row in
-                         evaluate_variant(engine, spec, queries, qrels, threshold=threshold, warmup=False)]
+                         evaluate_variant(engines[stem], spec, queries, qrels, threshold=threshold, warmup=False)]
         stems = {row["name"]: row["stem"] for row in rows}
         per_query += [{"threshold": threshold, **row} for row in rows]
         summary += [{"threshold": threshold, "stem": stems[row["name"]], **row} for row in summarize(rows)]
@@ -78,12 +87,20 @@ def compare_stems(per_query: list[dict]) -> list[dict]:
     return result
 
 
+def build_metadata(engines: dict[str, SearchEngine], dense, hashes: dict, device: str) -> dict:
+    """Girdilerin ve ayarların kaydı. Alan adları run_experiments çıktısıyla aynıdır, `labeling check` ikisini de okur."""
+    return {"dataset_hashes": hashes, "corpus_sha256": dense.fingerprint, "e5_model": dense.model_name,
+            "e5_revision": dense.revision, "variants": [asdict(v) for specs in variants(engines).values() for v in specs],
+            "bm25_k1": config.BM25_K1, "bm25_b": config.BM25_B, "candidate_depth_chunks": config.CHUNK_DEPTH,
+            "precision_recall_k": 10, "thresholds": THRESHOLDS, "device_requested": device, "packages": _packages()}
+
+
 def to_markdown(summary: list[dict]) -> str:
     """Rapordaki gövdeleme tablosu: bütün sorgular, eşik 1 ve 2."""
     rows = {(row["mode"], row["stem"], row["threshold"]): row for row in summary if row["query_group"] == "all"}
     lines = ["| Yöntem | Gövdeleme | NDCG@10 | MRR (≥1) | MRR (=2) | Kesinlik@10 (≥1) | Kesinlik@10 (=2) |",
              "|---|---|---|---|---|---|---|"]
-    for (mode, stem, threshold), row in rows.items():
+    for (mode, stem, threshold), row in sorted(rows.items(), key=lambda item: MODES.index(item[0][0])):
         if threshold == 1:
             strict = rows[mode, stem, 2]
             values = (row["ndcg_at_10"], row["mrr"], strict["mrr"], row["precision_at_k"], strict["precision_at_k"])
@@ -104,40 +121,45 @@ def main() -> None:
     manifest = config.PROCESSED / "dataset_manifest.json"
     inputs = {"docs": config.DOCS_FILE, "chunks": config.CHUNKS_FILE, "dataset_manifest": manifest,
               "queries": args.qrels_dir / "queries.jsonl", "qrels": args.qrels_dir / "qrels.json",
-              "dense_index": args.index_dir / "dense_e5",
-              **{f"bm25_{stem}": args.index_dir / f"bm25_{stem}" for stem in STEM_MODES}}
-    hashes = {name: _sha(path) for name, path in inputs.items()}
+              "dense_index": args.index_dir / "dense_e5"}
+    bm25_paths = {stem: args.index_dir / f"bm25_{stem}" for stem in STEM_MODES}
+
+    def input_hashes() -> dict:
+        return {**{name: _sha(path) for name, path in inputs.items()},
+                "bm25_index": {stem: _sha(path) for stem, path in bm25_paths.items()}}
+
+    hashes = input_hashes()
+    load_pool(args.qrels_dir)  # Veri veya sorgular havuzdan sonra değiştiyse hata verir.
+    pool_info = json.loads((args.qrels_dir / "pool.json").read_text(encoding="utf-8"))
     validate_final_dataset(manifest, config.DOCS_FILE, config.CHUNKS_FILE)
     corpus = Corpus.from_jsonl(config.DOCS_FILE, config.CHUNKS_FILE)
-    queries, qrels = _read_jsonl(inputs["queries"]), json.loads(inputs["qrels"].read_text(encoding="utf-8"))
+    queries, qrels = _read_jsonl(inputs["queries"]), load_qrels(args.qrels_dir)
     validate_final_inputs(queries, qrels, set(corpus.docs))
     validate_no_overlap_queries(queries, list(corpus.chunks.values()), analyze)
 
     dense = DenseRetriever.load(inputs["dense_index"], corpus.chunk_ids, corpus.texts, device=args.device)
     engines = {}
     for stem in STEM_MODES:
-        bm25 = BM25Retriever.load(inputs[f"bm25_{stem}"], corpus.chunk_ids, texts=corpus.texts)
+        bm25 = BM25Retriever.load(bm25_paths[stem], corpus.chunk_ids, texts=corpus.texts)
         if bm25.stem_mode != stem:
             raise ValueError(f"bm25_{stem} klasöründe {bm25.stem_mode} indeksi var")
         # Yeniden sıralama bu deneyde kullanılmaz.
         engines[stem] = SearchEngine(corpus, bm25, dense, reranker=None)
     per_query, summary = run_stemming(engines, queries, qrels)
     tests = compare_stems(per_query)
-    if hashes != {name: _sha(path) for name, path in inputs.items()}:
+    if hashes != input_hashes():
         raise RuntimeError("girdiler deney sırasında değişti, sonuçlar yazılmadı")
+    metadata = build_metadata(engines, dense, hashes, args.device)
+    files = {name: file_sha256(inputs[name]) for name in ("queries", "qrels")}
+    if problems := find_problems(pool_info, metadata, per_query, files):
+        raise SystemExit("Sonuçlar yazılmadı, deney etiketleme havuzuyla uyumlu değil:\n- " + "\n- ".join(problems))
 
     args.output_dir.mkdir(parents=True)
     _write_csv(args.output_dir / "per_query.csv", per_query)
     _write_csv(args.output_dir / "summary.csv", summary)
     _write_csv(args.output_dir / "wilcoxon.csv", tests)
-    metadata = {"dataset_hashes": hashes, "corpus_sha256": dense.fingerprint, "e5_model": dense.model_name,
-                "e5_revision": dense.revision, "bm25_k1": config.BM25_K1, "bm25_b": config.BM25_B,
-                "candidate_depth_chunks": config.CHUNK_DEPTH, "rrf_k": config.RRF_K, "cutoff": 10,
-                "thresholds": THRESHOLDS, "device": args.device, "packages": _packages()}
     (args.output_dir / "run_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(to_markdown(summary))
-    if unjudged := sum(row["unjudged_at_k"] for row in per_query if row["threshold"] == 1):
-        print(f"\nUYARI: ilk 10 sonuçlarda {unjudged} puansız ihale var, bunlar ilgisiz sayıldı.")
     print(f"\nKaydedildi: {args.output_dir}")
 
 

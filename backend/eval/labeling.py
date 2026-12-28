@@ -376,14 +376,16 @@ def find_problems(info: dict, metadata: dict, rows: list[dict], files: dict[str,
     """Deneyin havuzla aynı girdi ve ayarları kullanmadığı veya puansız ihale gördüğü yerleri listeler.
 
     `files`, sorgu ve qrels dosyalarının özetleridir; `rows`, deneyin per_query.csv satırlarıdır.
+    run_experiments tek BM25 indeksi, run_stemming üç gövdeleme seçeneğinin indekslerini birlikte bildirir.
     """
     used = metadata["dataset_hashes"]
+    pooled, bm25 = info["bm25_index_sha256"], used["bm25_index"]
     checks = [
         ("veri", metadata["corpus_sha256"] == info["data_sha256"]),
         ("sorgu dosyası", used["queries"] == files["queries"]),
         ("qrels dosyası", used["qrels"] == files["qrels"]),
         ("dense indeks", used["dense_index"] == info["dense_index_sha256"]),
-        ("BM25 indeksi", used["bm25_index"] in info["bm25_index_sha256"].values()),
+        ("BM25 indeksi", bm25 == pooled if isinstance(bm25, dict) else bm25 in pooled.values()),
         ("E5 sürümü", metadata["e5_revision"] == info["e5_revision"]),
         ("aday derinliği", metadata["candidate_depth_chunks"] == info["candidate_depth"]),
     ]
@@ -394,7 +396,8 @@ def find_problems(info: dict, metadata: dict, rows: list[dict], files: dict[str,
             problems.append(f"{variant['name']}: {model} sürümü havuzdakiyle aynı değil veya belirtilmemiş ({revision})")
     missing = Counter()
     for row in rows:
-        missing[row["name"]] += int(row["unjudged_at_k"])
+        if int(row.get("threshold") or 1) == 1:  # İki eşik aynı sıralamayı ölçer, puansız ihale bir kez sayılır.
+            missing[row["name"]] += int(row["unjudged_at_k"])
     problems += [f"{name}: ilk sonuçlarda {count} puansız ihale" for name, count in missing.items() if count]
     return problems
 
