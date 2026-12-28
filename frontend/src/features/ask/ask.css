@@ -1,0 +1,163 @@
+.ask {
+  box-sizing: border-box;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px);
+  color: #182333;
+  line-height: 1.5;
+}
+
+.ask h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  letter-spacing: -0.03em;
+}
+
+.ask h2 {
+  margin: 28px 0 10px;
+  font-size: 1rem;
+}
+
+.ask-note,
+.ask small {
+  color: #566579;
+}
+
+.ask-note {
+  margin: 8px 0 22px;
+}
+
+.ask small {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.ask :focus-visible {
+  outline: 3px solid #0f76c4;
+  outline-offset: 2px;
+}
+
+/* Soru kutusu */
+.ask form {
+  padding: 16px;
+  border: 1px solid #d9e2ec;
+  border-radius: 10px;
+  background: #f7f9fc;
+}
+
+.ask label {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.ask form div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.ask input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #abbcd0;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.ask form button {
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 6px;
+  background: #155c91;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ask form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cevap ve içindeki kaynak numaraları */
+.ask-answer {
+  margin: 24px 0 0;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.ask-answer button,
+.ask-number {
+  border: 0;
+  border-radius: 5px;
+  background: #eaf1f7;
+  color: #1a507b;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ask-answer button {
+  margin: 0 2px;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+
+.ask-answer button:hover {
+  background: #155c91;
+  color: #fff;
+}
+
+.ask-error {
+  padding: 12px;
+  border-radius: 6px;
+  background: #fff0f3;
+  color: #8b2230;
+}
+
+/* Kaynak kartları */
+.ask-source {
+  margin-bottom: 9px;
+  padding: 12px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.ask-source[data-cited='true'] {
+  border-color: #155c91;
+}
+
+.ask-source summary {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.ask-number {
+  display: grid;
+  flex: 0 0 25px;
+  height: 25px;
+  place-items: center;
+}
+
+.ask small.ask-used {
+  color: #155c91;
+  font-weight: 650;
+}
+
+.ask-source p {
+  margin: 12px 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.ask-source a {
+  color: #155c91;
+  font-size: 0.85rem;
+}
