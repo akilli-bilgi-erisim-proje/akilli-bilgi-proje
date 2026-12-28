@@ -1,0 +1,36 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 clamp(16px, 3vw, 32px);
+  border-bottom: 1px solid #d9e2ec;
+}
+
+.tabs button {
+  padding: 14px 16px 11px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #566579;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: #155c91;
+}
+
+.tabs button:focus-visible {
+  outline: 3px solid #0f76c4;
+  outline-offset: -3px;
+}
+
+/* Açık sekme */
+.tabs button[aria-current='page'] {
+  border-bottom-color: #155c91;
+  color: #155c91;
+}

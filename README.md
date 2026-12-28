@@ -74,6 +74,27 @@ Komut E5 modelini indirip FAISS indeksi oluşturur. İndeks klasörü önceden
 var olmamalıdır; veri veya model değişirse ayrı bir indeks oluşturun. Nihai
 veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
 
+## API
+
+Önce BM25 ve dense indeksleri kurulmalıdır. Örnek veriyle:
+
+```bash
+TENDERAI_DATA_DIR=data/sample uv run uvicorn backend.api.main:app
+```
+
+Adresler `http://localhost:8000/docs` sayfasında denenebilir.
+
+## Arayüz
+
+API çalışırken ikinci bir terminalde, proje klasöründe:
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Arayüz `http://localhost:5173` adresinde açılır. `/api` istekleri `http://127.0.0.1:8000` adresindeki API'ye yönlendirilir.
+
 ## Etiketleme
 
 Üç gövdeleme seçeneğinin BM25 indeksleri, dense indeks ve `data/qrels/queries.jsonl` hazır olmalıdır. Ollama açık olmalı ve `gemma3:12b` indirilmiş olmalıdır.
@@ -94,6 +115,7 @@ Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldu
 
 ```bash
 uv run python -m unittest discover -s tests
+node --test "frontend/tests/*.mjs"
 ```
 
 ## Çalışma kuralları

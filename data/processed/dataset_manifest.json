@@ -1,0 +1,13 @@
+{
+  "dataset_id": "izmir-final-20261227-r1",
+  "purpose": "final",
+  "decision_status": "confirmed",
+  "source_description": "İzmir Büyükşehir Belediyesi — Sonuçlanan İhale Bilgileri / https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri (27 Aralık 2026'da indirildi)",
+  "permission_basis": "İzmir Büyükşehir Belediyesi Açık Veri Lisansı, CC BY 4.0. Nihai korpus kararı, bu dosyayı ekleyen PR'ın ekip onayıyla birleştirilmesiyle geçerli olur.",
+  "docs_sha256": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+  "chunks_sha256": "18c1f9e992fd98d0fbc33154b01d1f1394792414bf6d5619c128e20e76471349",
+  "corpus_sha256": "882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4",
+  "raw_sha256": "de2a2a8676751b082a5ff8431d17af0ea626de8adf7e7b62e4bba0ee8ca54186",
+  "doc_count": 2262,
+  "chunk_count": 2262
+}
