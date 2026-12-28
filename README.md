@@ -21,6 +21,12 @@ Gereksinimler: [uv](https://docs.astral.sh/uv/), Node.js 24 ve üstü, [Ollama](
 uv sync
 ```
 
+Soru-cevap için dil modeli bir kez indirilir (yaklaşık 5 GB), Ollama açık olmalıdır:
+
+```bash
+ollama pull qwen3:8b
+```
+
 uv kullanmadan, Python 3.12 ile:
 
 ```bash
