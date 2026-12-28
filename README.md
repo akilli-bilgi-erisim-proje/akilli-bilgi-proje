@@ -74,6 +74,19 @@ Komut E5 modelini indirip FAISS indeksi oluşturur. İndeks klasörü önceden
 var olmamalıdır; veri veya model değişirse ayrı bir indeks oluşturun. Nihai
 veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
 
+## Etiketleme
+
+Üç gövdeleme seçeneğinin BM25 indeksleri, dense indeks ve `data/qrels/queries.jsonl` hazır olmalıdır. Ollama açık olmalı ve `gemma3:12b` indirilmiş olmalıdır.
+
+```bash
+uv run python -m backend.eval.labeling pool      # deneylerdeki bütün ayarların sonuçlarını havuzlar
+uv run python -m backend.eval.labeling judge     # havuzu yerel modele puanlatır, qrels.json üretir
+uv run python -m backend.eval.labeling sheets    # üç kişi için aynı 99 çiftlik kör puanlama dosyaları
+```
+
+`judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Havuz ve puanlama dosyalarının üzerine yazılmaz.
+Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldurur ve bitirene kadar modelin veya diğerlerinin puanlarına bakmaz.
+
 ## Testler
 
 ```bash
