@@ -14,7 +14,8 @@ SYSTEM_PROMPT = f"""Sen kamu ihaleleri hakkındaki soruları cevaplayan bir asis
 - Kullandığın her bilginin sonuna kaynağının numarasını köşeli parantezle yaz, örneğin [1] veya [2][3].
 - Soruyla ilgisi olmayan kaynaklardan söz etme.
 - Cevap kaynaklarda yoksa yalnızca şunu yaz: {NO_ANSWER}
-- Kısa ve Türkçe cevap ver."""
+- Kısa ve Türkçe cevap ver.
+- Soruya uyan ihale birden fazlaysa hepsini ayrı satırlarda, tarihiyle ve kaynak numarasıyla yaz."""
 
 
 def build_messages(question: str, results: list[dict]) -> list[dict]:
