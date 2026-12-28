@@ -1,0 +1,2 @@
+# Windows'ta satır sonları değişirse dosya hash'leri tutmaz
+*.jsonl -text
