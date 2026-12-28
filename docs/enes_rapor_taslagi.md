@@ -1,4 +1,4 @@
-# TenderAI raporu: veri seti ve BM25 bölümleri (taslak)
+# TenderAI raporu: veri seti, BM25 ve test seti bölümleri (taslak)
 
 > Durum: Deney sonuçları henüz yok, ilgili yerler köşeli parantezle işaretli. Metin yapay zekâ desteğiyle hazırlandı; nihai rapora girmeden önce Enes tarafından gözden geçirilecek. Sayılar 27 Aralık 2026'da indirilen nihai veriden hesaplandı.
 
@@ -111,6 +111,68 @@ BM25 modülü ham sorguyu alır, puanı sıfırdan büyük parçaları sıralı 
 
 [Deney sonrası: farkların sorgu türlerine göre yorumu ve başarısız örnekler.]
 
+## 3. Test seti
+
+Arama yöntemlerini karşılaştırmak için sorgulardan ve bu sorgulara verilen ilgililik puanlarından oluşan bir test seti hazırlandı. [Etiketleme tamamlanınca bu bölümdeki plan cümleleri geçmiş zamana çevrilecek.]
+
+### 3.1 Sorgular
+
+Test seti 60 sorgudan oluşur. Üç grup üyesinin her biri 20 sorgu hazırlar.
+
+| Tür | Ölçtüğü beceri | Örnek | Adet |
+|---|---|---|---:|
+| Kelime eşleşmeli | Belgede geçen kelimeyi bulma | "yangın hortumu" | 20 |
+| Anlamsal, eş anlamlı | En az bir anahtar kelimenin eş anlamlısını tanıma | "mazot ve benzin alımı" → motorin ihalesi | 10 |
+| Anlamsal, ortak kelimesiz | Hiç ortak kelime olmadan anlamı yakalama | "seyyar kitaplık otobüsü" → gezici kütüphane ihalesi | 10 |
+| Koşullu | Konuyla birlikte yer, birim veya usul koşulunu karşılama | "Buca ilçesinde park yenileme işi" | 20 |
+
+Anlamsal sorgular belirli bir hedef ihale düşünülerek yazılır. Ortak kelimesiz sorgularda koşul gözle değil kodla denetlenir: durak kelimeler çıkarılıp gövdeleme yapıldıktan sonra sorgu ile hedef ihale arasında, `snowball` ve `prefix5` seçeneklerinin ikisinde de ortak terim kalmamalıdır. Hedef ihale otomatik olarak ilgili sayılmaz, diğerleri gibi puanlanır.
+
+Sorgular yazılırken arama sonuçlarına bakılmaması kararlaştırıldı. Aksi halde bir yöntemin zaten bulduğu ihalelere uygun sorgular seçilebilir ve karşılaştırma o yöntemi kayırırdı. q01–q20 sorgularını bir yapay zekâ aracı veriyi inceleyerek önerdi, Enes seçip onayladı. [q21–q60 sorgularının nasıl hazırlandığı: Hikmet ve Efe.]
+
+### 3.2 Havuzlama
+
+60 sorgunun 2.262 ihaleyle bütün eşleşmelerini, yani yaklaşık 136 bin çifti puanlamak mümkün değildir. Bu nedenle bilgi erişiminde yaygın olan havuzlama yöntemi kullanılır [6]: yalnızca arama yöntemlerinin üst sıralarda getirdiği ihaleler puanlanır.
+
+Havuz 18 arama ayarının sonuçlarından kurulur. Dört ana yöntemden ve iki ek gövdeleme seçeneğinin BM25 aramalarından ilk 20, deneylerde denenecek diğer ayarlardan (RRF sabiti, yeniden sıralama derinliği ve modeli, gövdelemeli hibrit arama) ilk 10 ihale alınır. Yalnızca ana yöntemler havuzlansaydı, sonradan denenen bir ayarın bulduğu yeni ihaleler puansız kalır ve haksız yere ilgisiz sayılırdı.
+
+Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırada bulduğu puanlayana gösterilmez. Havuz kurulduktan sonra sorgular veya veri değişirse kod eski havuzu kabul etmez.
+
+[Nihai havuz: toplam çift sayısı ve sorgu başına ortalama.]
+
+### 3.3 İlgililik puanları
+
+| Puan | Anlamı |
+|---:|---|
+| 2 | Çok ilgili: aranan iş, ürün veya hizmet bu ve varsa koşula da uyuyor |
+| 1 | Kısmen ilgili: konuyla bağlantılı, ama başka bir iş veya bir koşula uymuyor |
+| 0 | İlgisiz: konusu farklı veya yalnızca "alım", "bakım" gibi genel bir kelime ortak |
+
+Havuzdaki bütün çiftleri yerelde çalışan `gemma3:12b` dil modeli puanlar. Dil modellerinin ilgililik puanlamasında insanlara yakın sonuç verebildiği bildirilmiştir [7], ancak bu her veri ve model için geçerli sayılamaz; bu yüzden puanlar ayrıca insan değerlendirmesiyle denetlenir. Soru-cevap bölümünde kullanılan `qwen3:8b` modeli puanlamada kullanılmaz, böylece aynı model hem cevap üreten hem değerlendiren konumda olmaz.
+
+Modele yönerge, sorgu ve ihalenin başlığı, birimi, türü, usulü ve tarihi verilir. Model kısa bir gerekçe ve puan döndürür. Yönerge, test setine alınmayan birkaç deneme sorgusuyla düzenlendi. İlk halinde model, "okulların tamiratı" aramasında yalnızca "tamir" kelimesi ortak olan araç bakım ihalelerine de 1 veriyordu. Yönergeye örnekler eklenince bu eğilim azaldı ama tamamen kaybolmadı. Bu nedenle sonuçların iki ayrı eşikle verilmesi planlanıyor: 1 ve 2 puanı ilgili sayan geniş eşik ile yalnızca 2 puanı ilgili sayan dar eşik.
+
+### 3.4 İnsan değerlendirmesiyle denetim
+
+Üç grup üyesi aynı 99 çifti birbirinden bağımsız puanlar. Çiftler, modelin 0, 1 ve 2 verdiği çiftlerden 33'er tane olacak biçimde rastgele seçilir; bir puandan yeterli çift yoksa kalanı diğerlerinden tamamlanır. Puanlama dosyasında modelin puanı yer almaz ve her üye çiftleri farklı sırada görür.
+
+Uyum Cohen'in kappa katsayısıyla [8] ölçülür. Kappa, şansla beklenen uyumu hesaptan çıkarır: 1 tam uyumu, 0 şans düzeyini gösterir. Puanlar sıralı olduğu için karesel ağırlıklı kappa [9] da verilir; bu ölçü 0 ile 2 arasındaki ayrılığı, 0 ile 1 arasındakinden dört kat ağır sayar. Model, üç kişinin puanlarının ortancasıyla karşılaştırılır. Üyelerin kendi aralarındaki uyumu da raporlanır, çünkü insanların anlaşamadığı yerde modelden tam uyum beklenemez.
+
+| Karşılaştırma | Aynı puan | Kappa | Ağırlıklı kappa (%95 güven aralığı) |
+|---|---|---|---|
+| Model – ortak insan puanı | [sonuç] | [sonuç] | [sonuç] |
+| Enes – Hikmet | [sonuç] | [sonuç] | [sonuç] |
+| Enes – Efe | [sonuç] | [sonuç] | [sonuç] |
+| Hikmet – Efe | [sonuç] | [sonuç] | [sonuç] |
+
+### 3.5 Sınırlılıklar
+
+- **Havuz dışı ihaleler:** Hiçbir yöntemin üst sıralarda bulamadığı ilgili ihaleler bilinmez. Bu yüzden duyarlılık (recall), gerçek değil bilinen ilgili ihalelere göre hesaplanır.
+- **Dengeli örneklem:** 99 çift puanlara göre dengeli seçildiği için buradaki uyum, bütün havuzdaki uyumun doğrudan tahmini değildir.
+- **Sorguların kaynağı:** Sorguları gerçek kullanıcılar değil, veriyi bilen grup üyeleri ve bir yapay zekâ aracı hazırladı. Gerçek aramaların dağılımını yansıtmayabilir.
+- **Değerlendirenler:** Puanlayan üç kişi sistemi geliştiren kişilerdir ve ihale uzmanı değildir.
+- **Küçük alt gruplar:** Eş anlamlı ve ortak kelimesiz gruplarda 10'ar sorgu vardır. Aralarındaki farklar kesin sonuç gibi yorumlanmamalıdır.
+
 ## Kaynaklar
 
 1. İzmir Büyükşehir Belediyesi. *Sonuçlanan İhale Bilgileri* (CC BY 4.0). Erişim: 27 Aralık 2026. https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri
@@ -118,3 +180,7 @@ BM25 modülü ham sorguyu alır, puanı sıfırdan büyük parçaları sıralı 
 3. Can, F., Koçberber, S., Balçık, E., Kaynak, C., Öcalan, H. Ç. ve Vursavaş, O. M. (2008). Information retrieval on Turkish texts. *Journal of the American Society for Information Science and Technology*, 59(3), 407–421. https://doi.org/10.1002/asi.20750
 4. Robertson, S. ve Zaragoza, H. (2009). The Probabilistic Relevance Framework: BM25 and Beyond. *Foundations and Trends in Information Retrieval*. https://doi.org/10.1561/1500000019
 5. Lù, X. H. (2024). BM25S: Orders of magnitude faster lexical search via eager sparse scoring. https://arxiv.org/abs/2407.03618
+6. Zobel, J. (1998). How reliable are the results of large-scale information retrieval experiments? *SIGIR '98*, 307–314. https://doi.org/10.1145/290941.291014
+7. Thomas, P., Spielman, S., Craswell, N. ve Mitra, B. (2024). Large Language Models can Accurately Predict Searcher Preferences. *SIGIR '24*, 1930–1940. https://doi.org/10.1145/3626772.3657707
+8. Cohen, J. (1960). A Coefficient of Agreement for Nominal Scales. *Educational and Psychological Measurement*, 20(1), 37–46. https://doi.org/10.1177/001316446002000104
+9. Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. *Psychological Bulletin*, 70(4), 213–220. https://doi.org/10.1037/h0026256
