@@ -53,6 +53,11 @@ class FetchTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "sayfa 2 eksik"):
             fetch_all(self.pages(20, 19, 20), sleep=lambda _: None)
 
+    def test_empty_page_before_more_data_is_an_error(self):
+        for sizes in ((20, 0, 20), (20, 0, 0, 0, 20), (0, 20)):
+            with self.subTest(sizes=sizes), self.assertRaisesRegex(RuntimeError, "eksik geldi: 0/20"):
+                fetch_all(self.pages(*sizes), sleep=lambda _: None)
+
     def test_no_data_is_an_error(self):
         with self.assertRaises(RuntimeError):
             fetch_all(self.pages(), sleep=lambda _: None)

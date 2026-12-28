@@ -24,6 +24,7 @@ from backend import config
 API_URL = "https://openapi.izmir.bel.tr/api/ibb/ihalesonuclari"
 PAGE_SIZE = 20  # servisin izin verdiği en yüksek değer
 MAX_PAGES = 2000  # sonsuz döngüye karşı üst sınır
+END_PAGES = 4  # verinin bittiğini kabul etmek için art arda gereken ihalesiz sayfa sayısı
 RAW_FILE = config.DATA / "raw" / "izmir_ihaleler.jsonl"
 DROPPED_FIELDS = ("KullaniciIp", "KullaniciId", "KullaniciBirimId")
 RETRY_STATUS = {429, 500, 502, 503, 504}
@@ -54,12 +55,15 @@ def fetch_all(client: httpx.Client, *, delay: float = 1.0, sleep=time.sleep) -> 
     Sayfa sayısı `toplamKayitSayisi` değerinden hesaplanamaz: servis ihalelerin çoğunu iki kez gönderir.
     Her sayfada ayrıca 0 kimlikli bir kayıt vardır; veri bittiğinde yalnızca o gelir. Son sayfa dışındaki
     her sayfada 0 kimlikli kayıt hariç tam PAGE_SIZE satır olmalıdır, değilse sayfa eksik gelmiştir.
+    Tek bir ihalesiz sayfa son sayılmaz: art arda END_PAGES sayfa ihalesiz gelmelidir. Aralarından biri
+    ihale içeriyorsa önceki sayfa hatalı boş gelmiştir ve indirme hatayla durur.
 
     Servis, bildirdiği toplamdaki bazı ihaleleri hiçbir sayfada listelemez (27.12.2026: 2.432 yerine 2.262).
     Bu yüzden iki sayının farklı olması hata sayılmaz, yalnızca ekrana yazılır.
     """
     rows: list[dict] = []
     total = previous = None
+    empty = 0
     for page in range(1, MAX_PAGES + 1):
         if page > 1:
             sleep(delay)
@@ -72,12 +76,15 @@ def fetch_all(client: httpx.Client, *, delay: float = 1.0, sleep=time.sleep) -> 
             raise RuntimeError(f"sayfa {page}: beklenenden fazla kayıt ({count})")
         if count and previous is not None and previous < PAGE_SIZE:
             raise RuntimeError(f"sayfa {page - 1} eksik geldi: {previous}/{PAGE_SIZE} kayıt")
+        previous = count
         if not count:
+            empty += 1
+            if empty < END_PAGES:
+                continue
             if not rows:
                 raise RuntimeError("servis hiç ihale döndürmedi")
             return [{k: v for k, v in row.items() if k not in DROPPED_FIELDS} for row in rows], total
         rows += data["ihaleler"]
-        previous = count
         if page % 20 == 0:
             print(f"  {page} sayfa", flush=True)
     raise RuntimeError(f"{MAX_PAGES} sayfada veri bitmedi")
