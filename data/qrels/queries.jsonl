@@ -1,20 +1,20 @@
-{"qid": "q41", "query": "fiber optik kablo", "type": "lexical"}
+{"qid": "q41", "query": "mezar tahtası", "type": "lexical"}
 {"qid": "q42", "query": "trafik işaret levhası", "type": "lexical"}
 {"qid": "q43", "query": "araçlar için zorunlu trafik sigortası", "type": "lexical"}
 {"qid": "q44", "query": "dalış ekipmanı", "type": "lexical"}
 {"qid": "q45", "query": "suni çim halı", "type": "lexical"}
-{"qid": "q46", "query": "zirai ilaç alımı", "type": "lexical"}
-{"qid": "q47", "query": "telsiz bakım onarım", "type": "lexical"}
-{"qid": "q48", "query": "kuru baklagil alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "47"}
+{"qid": "q46", "query": "led aydınlatma armatürü", "type": "lexical"}
+{"qid": "q47", "query": "çiçek ve süsleme organizasyonu", "type": "lexical"}
+{"qid": "q48", "query": "kurumsal mail sistemi", "type": "semantic", "subtype": "synonym", "target_doc_id": "3181"}
 {"qid": "q49", "query": "yazlık ve kışlık giysi alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "6377"}
 {"qid": "q50", "query": "firewall lisans yenileme", "type": "semantic", "subtype": "synonym", "target_doc_id": "3322"}
-{"qid": "q51", "query": "barınak için pet gıdası", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3780"}
+{"qid": "q51", "query": "su baskınına karşı koruma", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3874"}
 {"qid": "q52", "query": "oftalmoloji cihazı", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3127"}
 {"qid": "q53", "query": "kordonda bedava wifi", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3015"}
 {"qid": "q54", "query": "Tire ilçesindeki mezarlıklara tel çit yapımı", "type": "constrained"}
 {"qid": "q55", "query": "Çiğli'de taşıt köprüsü yapımı", "type": "constrained"}
 {"qid": "q56", "query": "Şehir Tiyatroları için dekor ve kostüm alımı", "type": "constrained"}
 {"qid": "q57", "query": "hastane için sebze ve meyve alımı", "type": "constrained"}
-{"qid": "q58", "query": "huzurevi için temizlik malzemesi", "type": "constrained"}
+{"qid": "q58", "query": "itfaiye için yemek hizmeti", "type": "constrained"}
 {"qid": "q59", "query": "pazarlık usulüyle tuvalet alımı", "type": "constrained"}
 {"qid": "q60", "query": "pazarlık usulüyle festival organizasyonu", "type": "constrained"}
