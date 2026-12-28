@@ -73,6 +73,16 @@ uv run python -m backend.retrieval.prepare_hikmet build \
 Komut E5 modelini indirip FAISS indeksi oluşturur. İndeks klasörü önceden
 var olmamalıdır; veri veya model değişirse ayrı bir indeks oluşturun. Nihai
 veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
+## API
+
+Önce BM25 ve dense indeksleri kurulmalıdır. Örnek veriyle:
+
+```bash
+TENDERAI_DATA_DIR=data/sample uv run uvicorn backend.api.main:app
+```
+
+Adresler `http://localhost:8000/docs` sayfasında denenebilir.
+
 
 ## Testler
 
