@@ -5,11 +5,14 @@ import json
 import tempfile
 import unittest
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
+from unittest import mock
 
 import httpx
 
-from backend.eval.labeling import CachedReranker, build_pool, choose_pairs, judge_all, read_queries, write_sheet
+from backend.eval.labeling import (CachedReranker, build_pool, choose_pairs, find_problems, judge_all, load_qrels,
+                                   read_queries, run_judge, write_sheet)
 
 DOC = {"title": "SEBZE; MEYVE ALIMI", "institution": "İzmir Büyükşehir Belediyesi", "tender_type": "MAL ALIMLARI",
        "procedure": "Açık", "tender_date": ""}
@@ -82,6 +85,75 @@ class JudgeTests(unittest.TestCase):
         client = httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(404)))
         with self.assertRaises(httpx.HTTPStatusError), contextlib.redirect_stdout(io.StringIO()):
             judge_all(client, {"q01": {"query": "a"}}, {"1": DOC}, {"q01": ["1"]}, self.log, "yok")
+
+
+class ProtectionTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    def test_existing_qrels_or_human_sheets_stop_judging_before_the_model_is_called(self):
+        (self.folder / "human").mkdir()
+        for path in (self.folder / "qrels.json", self.folder / "human" / "enes.csv"):
+            path.write_text("eski", encoding="utf-8")
+            with self.subTest(path=path.name), mock.patch("backend.eval.labeling.httpx.Client") as client:
+                with self.assertRaisesRegex(SystemExit, "zaten var"):
+                    run_judge(self.folder, "baska-model")
+                client.assert_not_called()
+            self.assertEqual(path.read_text(encoding="utf-8"), "eski")
+            path.unlink()
+
+    def test_new_qrels_are_tied_to_the_pool_and_the_model(self):
+        (self.folder / "pool.json").write_text("havuz", encoding="utf-8")
+        loaded = ({"q01": {"query": "sebze"}}, {"1": DOC}, {"q01": ["1"]})
+
+        def handler(request):
+            if request.url.path == "/api/tags":
+                return httpx.Response(200, json={"models": [{"name": "gemma3:12b", "digest": "abc123"}]})
+            self.assertEqual(json.loads(request.content)["model"], "gemma3:12b")
+            return httpx.Response(200, json={"message": {"content": '{"gerekce": "x", "puan": 1}'}})
+        client = httpx.Client(transport=httpx.MockTransport(handler))
+        with (mock.patch("backend.eval.labeling.load_pool", return_value=loaded),
+              mock.patch("backend.eval.labeling.httpx.Client", return_value=client),
+              contextlib.redirect_stdout(io.StringIO())):
+            run_judge(self.folder, "gemma3:12b")
+        self.assertEqual(load_qrels(self.folder), {"q01": {"1": 1}})
+        info = json.loads((self.folder / "qrels_info.json").read_text(encoding="utf-8"))
+        self.assertEqual((info["judge_model"], info["judge_digest"]), ("gemma3:12b", "abc123"))
+        self.assertEqual(info["pool_sha256"], sha256(b"havuz").hexdigest())
+
+        qrels = (self.folder / "qrels.json").read_text(encoding="utf-8")
+        (self.folder / "qrels.json").write_text(qrels.replace("1\n", "2\n"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "sonradan|sonra değişmiş"):
+            load_qrels(self.folder)
+        (self.folder / "qrels.json").write_text(qrels, encoding="utf-8")
+        (self.folder / "pool.json").write_text("başka havuz", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "bu havuza ait değil"):
+            load_qrels(self.folder)
+
+
+class CheckTests(unittest.TestCase):
+    def problems(self, unjudged="0", revision="r1", **changes):
+        info = {"data_sha256": "d", "dense_index_sha256": "v", "bm25_index_sha256": {"none": "n", "snowball": "s"},
+                "e5_revision": "e", "candidate_depth": 200, "reranker_revisions": {"bge": "r1"}}
+        hashes = {"queries": "q", "qrels": "l", "dense_index": "v", "bm25_index": "s", **changes}
+        metadata = {"dataset_hashes": hashes, "corpus_sha256": "d", "e5_revision": "e", "candidate_depth_chunks": 200,
+                    "variants": [{"name": "hybrid_rerank", "mode": "hybrid_rerank", "reranker_model": "bge",
+                                  "reranker_revision": revision}]}
+        rows = [{"name": "rerank_depth_50", "unjudged_at_k": unjudged}] * 2
+        return find_problems(info, metadata, rows, {"queries": "q", "qrels": "l"})
+
+    def test_matching_experiment_has_no_problems(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems(bm25_index="n"), [])
+
+    def test_differences_and_unjudged_results_are_reported(self):
+        self.assertRegex(self.problems(qrels="başka")[0], "qrels")
+        self.assertRegex(self.problems(dense_index="başka")[0], "dense")
+        self.assertRegex(self.problems(bm25_index="başka")[0], "BM25")
+        self.assertRegex(self.problems(revision=None)[0], "belirtilmemiş")
+        self.assertRegex(self.problems(unjudged="3")[0], "rerank_depth_50.* 6 puansız")
 
 
 class SheetTests(unittest.TestCase):

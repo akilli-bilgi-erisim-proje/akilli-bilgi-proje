@@ -82,9 +82,12 @@ veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
 uv run python -m backend.eval.labeling pool      # deneylerdeki bütün ayarların sonuçlarını havuzlar
 uv run python -m backend.eval.labeling judge     # havuzu yerel modele puanlatır, qrels.json üretir
 uv run python -m backend.eval.labeling sheets    # üç kişi için aynı 99 çiftlik kör puanlama dosyaları
+uv run python -m backend.eval.labeling check --results <deney klasörü>    # deney bu havuzla mı yapılmış, puansız ihale var mı
 ```
 
-`judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Havuz ve puanlama dosyalarının üzerine yazılmaz.
+Dense indeks, `prepare_hikmet build` komutuna `--revision <sürüm>` eklenerek kurulmalıdır. Deneylerde yeniden sıralama modelleri de `pool.json` içindeki `reranker_revisions` sürümleriyle, `--reranker MODEL@SÜRÜM` biçiminde verilir.
+
+`judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Var olan havuzun, `qrels.json` dosyasının ve insan puanlama dosyalarının üzerine yazılmaz; başka bir model denemek için `--folder` ile ayrı klasör kullanılır.
 Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldurur ve bitirene kadar modelin veya diğerlerinin puanlarına bakmaz.
 
 ## Testler

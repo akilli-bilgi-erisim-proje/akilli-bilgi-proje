@@ -7,17 +7,21 @@
             Yarıda kesilirse kaldığı yerden devam eder.
 3) sheets : Üç kişinin birbirinden ve modelden habersiz puanlayacağı aynı 99 çifti CSV olarak yazar.
 
+4) check  : Deney çıktısının bu havuz ve puanlarla yapıldığını, ilk sonuçlarda puansız ihale kalmadığını denetler.
+
 Dosyalar (data/qrels):
     queries.jsonl       girdi, 60 sorgu
-    pool.json           havuz ve hangi veri, sorgu ve ayarlarla kurulduğu
+    pool.json           havuz; kurulduğu veri, sorgular, arama ayarları, model sürümleri ve indeks özetleri
     judgments.jsonl     modelin puanları ve gerekçeleri
     qrels.json          deneylerin okuduğu sonuç: {"q01": {"6177": 2}}
+    qrels_info.json     qrels.json dosyasının özeti, ait olduğu havuz ve puanlayan model
     human/<ad>.csv      boş puanlama dosyaları
 
 Kullanım:
     uv run python -m backend.eval.labeling pool
     uv run python -m backend.eval.labeling judge
     uv run python -m backend.eval.labeling sheets
+    uv run python -m backend.eval.labeling check --results <deney çıktısı klasörü>
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ import os
 import random
 import time
 from collections import Counter
+from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
@@ -86,6 +91,10 @@ def write_atomic(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def file_sha256(path: Path) -> str:
+    return sha256(path.read_bytes()).hexdigest()
+
+
 def read_queries(path: Path) -> list[dict]:
     queries = read_jsonl(path)
     if not queries:
@@ -126,33 +135,55 @@ def build_pool(queries: list[dict], runs: list[tuple[SearchEngine, str, int]]) -
     return pool
 
 
-def load_runs(corpus: Corpus, index_dir: Path, device: str) -> tuple[list[tuple[SearchEngine, str, int]], list[str]]:
-    """Deneylerde kullanılacak bütün arama ayarlarını kurar."""
+def model_revision(model: str) -> str:
+    """Modelin Hugging Face'teki sürüm numarası (commit). İndirilen dosya bu numarayı taşıyan klasördedir."""
+    from huggingface_hub import hf_hub_download
+
+    return Path(hf_hub_download(model, "config.json")).parent.name
+
+
+def load_runs(corpus: Corpus, index_dir: Path, device: str) -> tuple[list[tuple[SearchEngine, str, int]], dict]:
+    """Deneylerde kullanılacak bütün arama ayarlarını kurar; ayarların, modellerin ve indekslerin kimliğini de döndürür."""
     # Ağır kütüphaneler yalnızca havuz kurulurken gerekir. macOS'ta dense, FAISS'ten önce yüklenmelidir.
-    from backend.eval.run_experiments import make_variants
+    from backend.eval.run_experiments import _sha, make_variants
     from backend.retrieval.bm25 import BM25Retriever
     from backend.retrieval.dense import DenseRetriever
     from backend.retrieval.rerank import CrossEncoderReranker
 
     dense = DenseRetriever.load(index_dir / "dense_e5", corpus.chunk_ids, corpus.texts, device=device)
+    if not dense.revision:
+        raise SystemExit("Dense indeks, model sürümü belirtilmeden kurulmuş. İndeksi silip şu seçenekle yeniden kurun: "
+                         f"--revision {model_revision(dense.model_name)}")
     bm25 = {stem: BM25Retriever.load(index_dir / f"bm25_{stem}", corpus.chunk_ids, texts=corpus.texts)
             for stem in STEM_MODES}
     rerankers: dict[str, CachedReranker] = {}
-    runs, names = [], []
+    revisions: dict[str, str] = {}
+    runs, settings = [], []
+
+    def add(engine: SearchEngine, depth: int, setting: dict) -> None:
+        runs.append((engine, setting["mode"], depth))
+        settings.append({**setting, "pooled_depth": depth})
+
     for variant in make_variants():
         model = variant.reranker_model
         if model not in rerankers:
-            rerankers[model] = CachedReranker(CrossEncoderReranker(model, device=device))
+            revisions[model] = model_revision(model)
+            rerankers[model] = CachedReranker(CrossEncoderReranker(model, revision=revisions[model], device=device))
         engine = SearchEngine(corpus, bm25[config.STEM_MODE], dense, rerankers[model],
                               rrf_k=variant.rrf_k, rerank_depth=variant.rerank_depth)
-        runs.append((engine, variant.mode, POOL_DEPTH if variant.family == "main" else VARIANT_DEPTH))
-        names.append(variant.name)
+        setting = {**asdict(variant), "reranker_revision": revisions[model], "stem": config.STEM_MODE}
+        add(engine, POOL_DEPTH if variant.family == "main" else VARIANT_DEPTH, setting)
     for stem in STEM_MODES:
         if stem != config.STEM_MODE:
             engine = SearchEngine(corpus, bm25[stem], dense, rerankers[config.RERANK_MODEL])
-            runs += [(engine, "bm25", POOL_DEPTH), (engine, "hybrid", VARIANT_DEPTH)]
-            names += [f"bm25_{stem}", f"hybrid_{stem}"]
-    return runs, names
+            for mode, depth in (("bm25", POOL_DEPTH), ("hybrid", VARIANT_DEPTH)):
+                add(engine, depth, {"name": f"{mode}_{stem}", "family": "stem", "mode": mode, "rrf_k": engine.rrf_k, "stem": stem})
+    return runs, {
+        "runs": settings, "candidate_depth": config.CHUNK_DEPTH,
+        "e5_model": dense.model_name, "e5_revision": dense.revision, "reranker_revisions": revisions,
+        "dense_index_sha256": _sha(index_dir / "dense_e5"),
+        "bm25_index_sha256": {stem: _sha(index_dir / f"bm25_{stem}") for stem in STEM_MODES},
+    }
 
 
 def run_pool(folder: Path, index_dir: Path, device: str) -> None:
@@ -166,13 +197,12 @@ def run_pool(folder: Path, index_dir: Path, device: str) -> None:
     validate_no_overlap_queries(queries, list(corpus.chunks.values()), analyze)
     if len(queries) != 60:
         print(f"UYARI: {len(queries)} sorgu var, nihai havuz 60 sorguyla kurulmalı.")
-    runs, names = load_runs(corpus, index_dir, device)
+    runs, identity = load_runs(corpus, index_dir, device)
     pool = build_pool(queries, runs)
     if empty := [qid for qid, docs in pool.items() if not docs]:
         raise SystemExit(f"Hiç ihale bulunamayan sorgular: {empty}")
     info = {"data_sha256": data_fingerprints(corpus.chunk_ids, corpus.texts)["data_sha256"],
-            "queries_sha256": fingerprint(queries), "pool_depth": POOL_DEPTH, "variant_depth": VARIANT_DEPTH,
-            "runs": names, "pool": pool}
+            "queries_sha256": fingerprint(queries), **identity, "pool": pool}
     write_atomic(target, json.dumps(info, ensure_ascii=False, indent=1) + "\n")
     total = sum(map(len, pool.values()))
     print(f"{len(pool)} sorgu, {total} çift (sorgu başına ortalama {total / len(pool):.0f}) -> {target}")
@@ -199,7 +229,7 @@ def build_prompt(query: str, doc: dict) -> str:
 
 def judge_one(client: httpx.Client, prompt: str, model: str) -> tuple[int, str]:
     response = client.post(f"{config.OLLAMA_URL}/api/chat", json={
-        "model": model, "messages": [{"role": "user", "content": prompt}], "stream": False,
+        "model": model.partition("@")[0], "messages": [{"role": "user", "content": prompt}], "stream": False,
         "format": SCHEMA, "options": {"temperature": 0, "seed": 0, "num_ctx": 4096}})
     response.raise_for_status()
     answer = json.loads(response.json()["message"]["content"])
@@ -248,17 +278,47 @@ def judge_all(client: httpx.Client, queries: dict, docs: dict, pool: dict, log: 
     return {qid: {doc_id: qrels[qid][doc_id] for doc_id in doc_ids} for qid, doc_ids in pool.items()}
 
 
+def model_digest(client: httpx.Client, model: str) -> str:
+    """Ollama modelinin özeti. Aynı ad altında model güncellenirse değişir."""
+    response = client.get(f"{config.OLLAMA_URL}/api/tags")
+    response.raise_for_status()
+    for item in response.json()["models"]:
+        if item["name"] == model:
+            return item["digest"]
+    raise SystemExit(f"Ollama'da {model} bulunamadı. Önce şunu çalıştırın: ollama pull {model}")
+
+
 def run_judge(folder: Path, model: str) -> None:
+    qrels_file = folder / "qrels.json"
+    if qrels_file.exists() or any((folder / "human").glob("*.csv")):
+        raise SystemExit(f"{folder} içinde qrels.json veya insan puanlama dosyası zaten var, puanlar değiştirilmedi. "
+                         "Başka bir model denemek için --folder ile ayrı bir klasör kullanın.")
     if model == config.LLM_MODEL:
         raise SystemExit("Puanlayan model, cevap üreten modelden farklı olmalı.")
     queries, docs, pool = load_pool(folder)
     with httpx.Client(timeout=300) as client:
-        qrels = judge_all(client, queries, docs, pool, folder / "judgments.jsonl", model)
-    write_atomic(folder / "qrels.json", json.dumps(qrels, ensure_ascii=False, indent=1) + "\n")
+        digest = model_digest(client, model)
+        # Özet de anahtara girer: model güncellenirse eski sürümün puanları yenileriyle karışmaz.
+        qrels = judge_all(client, queries, docs, pool, folder / "judgments.jsonl", f"{model}@{digest[:12]}")
+    text = json.dumps(qrels, ensure_ascii=False, indent=1) + "\n"
+    info = {"qrels_sha256": sha256(text.encode()).hexdigest(), "pool_sha256": file_sha256(folder / "pool.json"),
+            "judge_model": model, "judge_digest": digest, "prompt_sha256": sha256(PROMPT.encode()).hexdigest()}
+    write_atomic(folder / "qrels_info.json", json.dumps(info, indent=1) + "\n")
+    write_atomic(qrels_file, text)
     counts = Counter(grade for labels in qrels.values() for grade in labels.values())
-    print(f"Puan dağılımı: {dict(sorted(counts.items()))} -> {folder / 'qrels.json'}")
+    print(f"Puan dağılımı: {dict(sorted(counts.items()))} -> {qrels_file}")
     if none := [qid for qid, labels in qrels.items() if not any(labels.values())]:
         print(f"UYARI: ilgili ihalesi bulunmayan sorgular, elle bakın: {none}")
+
+
+def load_qrels(folder: Path) -> dict[str, dict[str, int]]:
+    """Puanları okur; dosya sonradan değiştiyse veya başka bir havuza aitse hata verir."""
+    info = json.loads((folder / "qrels_info.json").read_text(encoding="utf-8"))
+    if info["qrels_sha256"] != file_sha256(folder / "qrels.json"):
+        raise ValueError("qrels.json üretildikten sonra değişmiş")
+    if info["pool_sha256"] != file_sha256(folder / "pool.json"):
+        raise ValueError("qrels.json bu havuza ait değil")
+    return json.loads((folder / "qrels.json").read_text(encoding="utf-8"))
 
 
 # --- 3) Kör insan puanlaması ----------------------------------------------------------------------
@@ -293,10 +353,8 @@ def write_sheet(path: Path, pairs: list[tuple[str, str]], queries: dict, docs: d
 
 
 def run_sheets(folder: Path) -> None:
-    queries, docs, pool = load_pool(folder)
-    qrels = json.loads((folder / "qrels.json").read_text(encoding="utf-8"))
-    if {qid: set(labels) for qid, labels in qrels.items()} != {qid: set(doc_ids) for qid, doc_ids in pool.items()}:
-        raise ValueError("qrels.json bu havuza ait değil, önce judge komutunu çalıştırın")
+    queries, docs, _ = load_pool(folder)
+    qrels = load_qrels(folder)
     human = folder / "human"
     if existing := [name for name in GRADERS if (human / f"{name}.csv").exists()]:
         raise SystemExit(f"Puanlama dosyası zaten var, üzerine yazılmadı: {existing}")
@@ -312,20 +370,67 @@ def run_sheets(folder: Path) -> None:
           "qrels.json, judgments.jsonl ve diğer kişilerin dosyalarına bakılmaz.")
 
 
+# --- 4) Deney çıktısının denetimi -------------------------------------------------------------------
+
+def find_problems(info: dict, metadata: dict, rows: list[dict], files: dict[str, str]) -> list[str]:
+    """Deneyin havuzla aynı girdi ve ayarları kullanmadığı veya puansız ihale gördüğü yerleri listeler.
+
+    `files`, sorgu ve qrels dosyalarının özetleridir; `rows`, deneyin per_query.csv satırlarıdır.
+    """
+    used = metadata["dataset_hashes"]
+    checks = [
+        ("veri", metadata["corpus_sha256"] == info["data_sha256"]),
+        ("sorgu dosyası", used["queries"] == files["queries"]),
+        ("qrels dosyası", used["qrels"] == files["qrels"]),
+        ("dense indeks", used["dense_index"] == info["dense_index_sha256"]),
+        ("BM25 indeksi", used["bm25_index"] in info["bm25_index_sha256"].values()),
+        ("E5 sürümü", metadata["e5_revision"] == info["e5_revision"]),
+        ("aday derinliği", metadata["candidate_depth_chunks"] == info["candidate_depth"]),
+    ]
+    problems = [f"{name} havuzdakinden farklı" for name, same in checks if not same]
+    for variant in metadata["variants"]:
+        model, revision = variant["reranker_model"], variant["reranker_revision"]
+        if variant["mode"] == "hybrid_rerank" and revision != info["reranker_revisions"].get(model):
+            problems.append(f"{variant['name']}: {model} sürümü havuzdakiyle aynı değil veya belirtilmemiş ({revision})")
+    missing = Counter()
+    for row in rows:
+        missing[row["name"]] += int(row["unjudged_at_k"])
+    problems += [f"{name}: ilk sonuçlarda {count} puansız ihale" for name, count in missing.items() if count]
+    return problems
+
+
+def run_check(folder: Path, results: Path) -> None:
+    load_pool(folder)
+    load_qrels(folder)
+    info = json.loads((folder / "pool.json").read_text(encoding="utf-8"))
+    metadata = json.loads((results / "run_metadata.json").read_text(encoding="utf-8"))
+    with (results / "per_query.csv").open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    files = {name: file_sha256(folder / f"{name}{suffix}") for name, suffix in (("queries", ".jsonl"), ("qrels", ".json"))}
+    if problems := find_problems(info, metadata, rows, files):
+        raise SystemExit("Deney havuzla uyumlu değil:\n- " + "\n- ".join(problems))
+    print("Deney bu havuz ve puanlarla yapılmış, ilk sonuçlarda puansız ihale yok.")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Test setini etiketler: pool, judge, sheets.")
-    parser.add_argument("step", choices=("pool", "judge", "sheets"))
+    parser = argparse.ArgumentParser(description="Test setini etiketler ve denetler.")
+    parser.add_argument("step", choices=("pool", "judge", "sheets", "check"))
     parser.add_argument("--folder", type=Path, default=config.QRELS_DIR, help="sorgu ve etiket klasörü")
     parser.add_argument("--index-dir", type=Path, default=config.INDEX_DIR)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--model", default=JUDGE_MODEL, help="puanlayan Ollama modeli")
+    parser.add_argument("--results", type=Path, help="check için run_experiments çıktı klasörü")
     args = parser.parse_args()
     if args.step == "pool":
         run_pool(args.folder, args.index_dir, args.device)
     elif args.step == "judge":
         run_judge(args.folder, args.model)
-    else:
+    elif args.step == "sheets":
         run_sheets(args.folder)
+    elif args.results is None:
+        parser.error("check için --results gerekli")
+    else:
+        run_check(args.folder, args.results)
 
 
 if __name__ == "__main__":
