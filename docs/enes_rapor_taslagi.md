@@ -136,7 +136,7 @@ Sorgular yazılırken arama sonuçlarına bakılmaması kararlaştırıldı. Aks
 
 Havuz 18 arama ayarının sonuçlarından kurulur. Dört ana yöntemden ve iki ek gövdeleme seçeneğinin BM25 aramalarından ilk 20, deneylerde denenecek diğer ayarlardan (RRF sabiti, yeniden sıralama derinliği ve modeli, gövdelemeli hibrit arama) ilk 10 ihale alınır. Yalnızca ana yöntemler havuzlansaydı, sonradan denenen bir ayarın bulduğu yeni ihaleler puansız kalır ve haksız yere ilgisiz sayılırdı.
 
-Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırada bulduğu puanlayana gösterilmez. Havuz kurulduktan sonra sorgular veya veri değişirse kod eski havuzu kabul etmez.
+Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırada bulduğu puanlayana gösterilmez. Havuz kurulduktan sonra sorgular veya veri değişirse kod eski havuzu kabul etmez. Havuz dosyası arama ayarlarını, model sürümlerini ve indeks özetlerini de saklar. Deneylerden sonra ayrı bir denetim, sonuçların aynı girdilerle üretildiğini ve ölçülen ilk sonuçlarda puansız ihale kalmadığını kontrol eder. [Denetimin sonucu.]
 
 [Nihai havuz: toplam çift sayısı ve sorgu başına ortalama.]
 
