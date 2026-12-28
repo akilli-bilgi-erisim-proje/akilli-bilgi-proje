@@ -73,6 +73,7 @@ uv run python -m backend.retrieval.prepare_hikmet build \
 Komut E5 modelini indirip FAISS indeksi oluşturur. İndeks klasörü önceden
 var olmamalıdır; veri veya model değişirse ayrı bir indeks oluşturun. Nihai
 veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
+
 ## API
 
 Önce BM25 ve dense indeksleri kurulmalıdır. Örnek veriyle:
@@ -83,11 +84,22 @@ TENDERAI_DATA_DIR=data/sample uv run uvicorn backend.api.main:app
 
 Adresler `http://localhost:8000/docs` sayfasında denenebilir.
 
+## Arayüz
+
+API çalışırken ikinci bir terminalde, proje klasöründe:
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Arayüz `http://localhost:5173` adresinde açılır. `/api` istekleri `http://127.0.0.1:8000` adresindeki API'ye yönlendirilir.
 
 ## Testler
 
 ```bash
 uv run python -m unittest discover -s tests
+node --test "frontend/tests/*.mjs"
 ```
 
 ## Çalışma kuralları

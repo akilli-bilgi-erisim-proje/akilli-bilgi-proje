@@ -4,27 +4,36 @@ import ComparePage from './features/compare/ComparePage'
 import AskPage from './features/ask/AskPage'
 import { apiCompare } from './api'
 
+const TABS = [
+  { id: 'search', label: 'Arama', page: <SearchPage /> },
+  { id: 'compare', label: 'Karşılaştırma', page: <ComparePage loadComparison={apiCompare} /> },
+  { id: 'ask', label: 'Soru-Cevap', page: <AskPage /> },
+]
+
 function App() {
-  // Açık sekmenin adı: 'search', 'compare' ya da 'ask'
-  const [tab, setTab] = useState('search')
+  const [active, setActive] = useState('search')
 
   return (
     <>
-      <nav>
-        <button type="button" onClick={() => setTab('search')}>
-          Arama
-        </button>
-        <button type="button" onClick={() => setTab('compare')}>
-          Karşılaştırma
-        </button>
-        <button type="button" onClick={() => setTab('ask')}>
-          Soru-Cevap
-        </button>
+      <nav className="tabs" aria-label="Sayfalar">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-current={tab.id === active ? 'page' : undefined}
+            onClick={() => setActive(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </nav>
 
-      {tab === 'search' && <SearchPage />}
-      {tab === 'compare' && <ComparePage loadComparison={apiCompare} />}
-      {tab === 'ask' && <AskPage />}
+      {/* Sayfalar kapatılmaz, yalnızca gizlenir. Böylece sekme değişince sonuçlar korunur. */}
+      {TABS.map((tab) => (
+        <div key={tab.id} hidden={tab.id !== active}>
+          {tab.page}
+        </div>
+      ))}
     </>
   )
 }
