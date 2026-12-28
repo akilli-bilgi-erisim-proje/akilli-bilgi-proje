@@ -8,7 +8,7 @@ const METHOD_LABELS: Record<MethodId, string> = {
   bm25: 'Kelime eşleşmesi (BM25)',
   dense: 'Anlamsal (Dense)',
   hybrid: 'Birleşik (Hybrid)',
-  hybrid_rerank: 'Birleşik + yeniden sıralama',
+  hybrid_rerank: 'Birleşik + yeniden sıralama (Hybrid + Rerank)',
 }
 
 const duration = (ms: number) =>
