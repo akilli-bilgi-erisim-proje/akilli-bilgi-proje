@@ -1,0 +1,38 @@
+.search-page {
+  --text: #182333;
+  --muted: #566579;
+  --line: #d9e2ec;
+  --accent: #155c91;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px);
+  color: var(--text);
+}
+.search-page * { box-sizing: border-box; }
+.search-page h1 { margin: 0 0 20px; font-size: clamp(1.55rem, 2.6vw, 2.05rem); letter-spacing: -0.03em; }
+.search-page a { color: var(--accent); }
+.search-page :focus-visible { outline: 3px solid #0f76c4; outline-offset: 2px; }
+
+.search-page form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fc; }
+.search-page label { display: grid; gap: 6px; font-size: 0.875rem; font-weight: 650; }
+.search-page .search-query { flex: 1 1 280px; }
+.search-page input, .search-page select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #abbcd0; border-radius: 6px; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+.search-page button { min-height: 44px; padding: 10px 24px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.search-page button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.search-page [role='status'] { min-height: 1.5em; margin: 20px 0 8px; color: var(--muted); }
+.search-page [role='status'] p { margin: 0; overflow-wrap: anywhere; }
+.search-page .search-error { padding: 12px; border-radius: 6px; background: #fff0f3; color: #8b2230; }
+
+.search-page ol { margin: 0; padding: 0; list-style: none; }
+.search-result { padding: 18px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.search-result h2 { margin: 0 0 4px; font-size: 1.05rem; line-height: 1.4; }
+.search-result a { text-decoration: none; }
+.search-result a:hover { text-decoration: underline; }
+.search-result p { margin: 0 0 8px; color: var(--muted); }
+.search-result dl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: 0.875rem; }
+.search-result dl div { display: flex; gap: 6px; }
+.search-result dt { color: var(--muted); }
+.search-result dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.search-page footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; }
