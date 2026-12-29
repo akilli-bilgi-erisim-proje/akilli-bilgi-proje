@@ -112,7 +112,8 @@ def readiness(*, docs_path: Path, chunks_path: Path, dataset_manifest: Path,
                                      "count": meta["count"], "dimension": meta["dimension"]})
         if "faiss" not in modules:
             raise ValueError("FAISS import unavailable")
-        index = modules["faiss"].read_index(str(dense_index / "index.faiss"))
+        data = modules["numpy"].fromfile(dense_index / "index.faiss", dtype="uint8")
+        index = modules["faiss"].deserialize_index(data)
         if index.ntotal != len(corpus.chunk_ids) or index.d != meta["dimension"]:
             raise ValueError("loaded FAISS shape mismatch")
         add("faiss_index_load", True, "index shape verified without loading E5")

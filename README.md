@@ -13,6 +13,7 @@ sonuçları cross-encoder ile yeniden sıralar ve yerel bir dil modeliyle kaynak
 
 ## Ön koşullar
 
+- Windows, Linux veya Apple işlemcili Mac (PyTorch'un kullanılan sürümü Intel işlemcili Mac'e kurulmaz)
 - Git
 - [uv](https://docs.astral.sh/uv/) (Python 3.12'yi kendisi kurar) veya elle kurulmuş Python 3.12
 - Arayüz için Node.js 24 veya üstü
@@ -133,6 +134,19 @@ Dense indeks yukarıdaki gibi `--revision` ile kurulmuş olmalıdır. Deneylerde
 `judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Var olan havuzun, `qrels.json` dosyasının ve insan puanlama dosyalarının üzerine yazılmaz; başka bir model denemek için `--folder` ile ayrı klasör kullanılır.
 Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldurur ve bitirene kadar modelin veya diğerlerinin puanlarına bakmaz.
 
+## Arama deneyleri
+
+Etiketleme bitmiş, `data/qrels/qrels.json` oluşmuş olmalıdır. Etiketlemeden sonra indeksler yeniden kurulmaz: BM25 indeksinin dosyaları her kurulumda değiştiği için `run_stemming` ve `labeling check` yeni indeksi kabul etmez.
+
+```bash
+uv run python -m backend.eval.run_experiments --docs data/processed/docs.jsonl --chunks data/processed/chunks.jsonl --dataset-manifest data/processed/dataset_manifest.json --queries data/qrels/queries.jsonl --qrels data/qrels/qrels.json --bm25-index data/index/bm25_snowball --dense-index data/index/dense_e5 --reranker BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e --reranker cross-encoder/mmarco-mMiniLMv2-L12-H384-v1@1427fd652930e4ba29e8149678df786c240d8825 --both-thresholds --output-dir docs/results/hikmet_final
+uv run python -m backend.eval.run_stemming --output-dir docs/results/govdeleme
+```
+
+İlk komut ana deneydir: dört arama yöntemini 60 sorguyla karşılaştırır, ayrıca RRF sabitini, yeniden sıralama derinliğini ve iki yeniden sıralama modelini dener.
+Sonuçlar iki klasöre yazılır: `threshold_1` 1 ve 2 puanlı, `threshold_2` yalnızca 2 puanlı ihaleleri ilgili sayar. İkinci komut üç gövdeleme seçeneğini karşılaştırır.
+Çıktı klasörü zaten varsa komutlar durur. Deney işlemcide uzun sürer; Apple işlemcili Mac'te sona `--device mps` eklenirse hızlanır (M4'te yaklaşık 7 dakika).
+
 ## İnsan-LLM uyumu ve grafikler
 
 ```bash
@@ -149,6 +163,8 @@ Sonuçlar `docs/results` klasörüne yazılır. Eksik veya geliştirme verisiyle
 uv run python -m unittest discover -s tests
 node --test "frontend/tests/*.mjs"
 ```
+
+Kod değişen her PR'da GitHub, kurulumu, testleri ve bir örnek aramayı temiz bir Windows ve Linux bilgisayarda dener: `.github/workflows/kurulum.yml`
 
 ## Çalışma kuralları
 

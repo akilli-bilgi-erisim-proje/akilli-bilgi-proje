@@ -1,3 +1,4 @@
+from io import BytesIO
 import json
 import sys
 from types import SimpleNamespace
@@ -46,15 +47,16 @@ class FakeIndex:
 class FakeFaiss:
     IndexFlatIP = FakeIndex
 
+    # No write_index/read_index: they fail on non-ASCII Windows paths, so they must not be used.
     @staticmethod
-    def write_index(index, path):
-        with open(path, "wb") as f:
-            np.save(f, index.vectors, allow_pickle=False)
+    def serialize_index(index):
+        buffer = BytesIO()
+        np.save(buffer, index.vectors, allow_pickle=False)
+        return np.frombuffer(buffer.getvalue(), dtype=np.uint8)
 
     @staticmethod
-    def read_index(path):
-        with open(path, "rb") as f:
-            vectors = np.load(f, allow_pickle=False)
+    def deserialize_index(data):
+        vectors = np.load(BytesIO(data.tobytes()), allow_pickle=False)
         index = FakeIndex(vectors.shape[1])
         index.add(vectors)
         return index
@@ -102,7 +104,7 @@ class AdapterTests(unittest.TestCase):
 
     def test_index_roundtrip_and_fingerprint(self):
         with TemporaryDirectory() as td:
-            path = Path(td)
+            path = Path(td) / "Masaüstü"
             DenseRetriever.build(["a", "b"], ["fuel", "transport"], encoder=FakeEncoder(),
                                  faiss_module=FakeFaiss).save(path)
             loaded = DenseRetriever.load(path, ["a", "b"], ["fuel", "transport"],
