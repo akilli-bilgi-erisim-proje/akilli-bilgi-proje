@@ -3,6 +3,21 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+/* Proje adı, ilk sekmenin yazısıyla aynı hizadadır */
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 16px calc(clamp(16px, 3vw, 32px) + 16px) 4px;
+  color: #566579;
+}
+
+.brand strong {
+  color: #155c91;
+  font-size: 1.25rem;
+}
+
 .tabs {
   display: flex;
   gap: 4px;
