@@ -6,7 +6,7 @@ Girdi : run_experiments çıktısının klasörü (per_query.csv, summary.csv, w
         sorgu_turleri.png       dört yöntemin NDCG@10 değeri, sorgu türlerine göre
         rerank_modeli.png       iki yeniden sıralama modelinin NDCG@10 değeri ve süresi
         rrf_k.png               RRF sabitinin (k) etkisi
-        rerank_derinligi.png    yeniden sıralanan ilan sayısının etkisi
+        rerank_derinligi.png    yeniden sıralanan ihale sayısının etkisi
 
 Klasörü önce report_tables denetler: geliştirme verisiyle yapılmış, eksik veya sonradan
 değiştirilmiş bir deneyden grafik çizilmez. Grafikler ve rapor tabloları aynı sayıları kullanır.
@@ -159,7 +159,7 @@ def draw_all(summary: list[dict]) -> dict[str, Figure]:
                                      [row["reranker_model"].split("/")[-1] for row in models]),
         "rrf_k": setting_figure(select(summary, "rrf_k"), "rrf_k", "RRF sabiti (k)", used["rrf_k"], [NDCG]),
         "rerank_derinligi": setting_figure(select(summary, "rerank_depth"), "rerank_depth",
-                                           "Yeniden sıralanan ilan sayısı", used["rerank_depth"], [NDCG, TIME]),
+                                           "Yeniden sıralanan ihale sayısı", used["rerank_depth"], [NDCG, TIME]),
     }
 
 
