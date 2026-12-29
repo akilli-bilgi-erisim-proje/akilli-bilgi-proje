@@ -1,6 +1,6 @@
-# TenderAI raporu: sistem mimarisi, soru-cevap (RAG) ve RAG deneyi bölümleri (taslak)
+# TenderAI raporu: sistem mimarisi, soru-cevap (RAG), RAG deneyi ve insan-LLM uyumu bölümleri (taslak)
 
-> Durum: İnsan-LLM uyumu bölümü 99 çift puanlanınca eklenecek, henüz belli olmayan yerler köşeli parantezle işaretli. Metin yapay zekâ desteğiyle hazırlandı; nihai rapora girmeden önce Efe tarafından gözden geçirilecek. RAG deneyinin cevapları ve puanları `docs/results/rag_answers.json` dosyasındadır.
+> Durum: İnsan-LLM uyumunun yöntemi yazıldı, sonuçları 99 çift puanlanınca eklenecek. Henüz belli olmayan yerler köşeli parantezle işaretli. Metin yapay zekâ desteğiyle hazırlandı; nihai rapora girmeden önce Efe tarafından gözden geçirilecek. RAG deneyinin cevapları ve puanları `docs/results/rag_answers.json` dosyasındadır.
 
 ## 1. Sistem mimarisi
 
@@ -204,6 +204,82 @@ Bir soru ortalama 13,0 saniyede cevaplandı (en az 8,2, en çok 17,6 saniye; App
 - **Tek çalıştırma:** Her soru bir kez soruldu. Sıcaklık 0 olmadığı için cevaplar yeni bir çalıştırmada küçük farklar gösterebilir.
 - **RAG'in katkısı ayrı ölçülmedi:** Aynı modelin kaynak verilmeden vereceği cevaplarla veya başka bir dil modeliyle karşılaştırma yapılmadı.
 
+## 4. İnsan-LLM uyumu
+
+Arama deneylerindeki bütün ölçümler, `gemma3:12b` modelinin verdiği ilgililik puanlarına dayanır. Bu puanlar insan kararlarından uzaksa yöntemlerin karşılaştırması da yanıltıcı olabilir. Bu bölüm, üç grup üyesinin elle puanladığı 99 çiftle modelin puanlarını denetler. Puanların anlamı, çiftlerin seçilmesi ve kör puanlamanın kuralları test seti bölümünde anlatıldı. [Puanlama bitince bu bölümdeki plan cümleleri geçmiş zamana çevrilecek.]
+
+İnsanların her çifte aynı puanı vermesi de beklenmez. Voorhees [7], farklı kişilerin ilgililik kararları belirgin biçimde ayrılsa bile arama yöntemlerinin sıralamasının büyük ölçüde aynı kaldığını gösterdi. Ancak bu bulgu insan kararları içindir. Bir dil modeli hep aynı yönde hata yapıyorsa belirli bir yöntemi kayırabilir. Bu yüzden burada yalnızca uyumun büyüklüğüne değil, hataların yönüne de bakılır.
+
+### 4.1 Hesaplama
+
+**Ortak insan puanı.** LLM, üç üyenin puanlarının ortancasıyla karşılaştırılır. En az iki üye aynı puanı verdiyse ortanca o puandır, üçü de farklı puan verdiyse 1'dir.
+
+**Ölçüler.** Aynı puan oranı, Cohen'in kappa katsayısı [8] ve karesel ağırlıklı kappa [9] hesaplanır. Ana ölçü ağırlıklı kappa'dır, çünkü puanlar sıralıdır: ilgisiz bir ihaleye 2 vermek, 1 vermekten daha büyük bir hatadır.
+
+$$
+\kappa_w = 1 - \frac{\sum_{i,j} (i-j)^2 O_{ij}}{\sum_{i,j} (i-j)^2 E_{ij}}
+$$
+
+Burada *O*, bir tarafın *i*, diğerinin *j* puanını verdiği çift sayısıdır. *E*, iki tarafın puanları birbirinden bağımsız olsaydı beklenen sayıdır. Sonuç 1 ise uyum tamdır, 0 ise şans düzeyindedir.
+
+**Güven aralığı.** 99 çift, yerine koyarak 2.000 kez yeniden seçilir ve ağırlıklı kappa her seferinde baştan hesaplanır. Sonuçların ortadaki %95'i güven aralığını verir (bootstrap [10]).
+
+Hesabı `backend/eval/agreement.py` yapar ve sonucu `docs/results/agreement.json` dosyasına yazar. Boş veya geçersiz bir puan varsa ya da üyelerin puanladığı çiftler aynı değilse kod sonuç üretmeden durur.
+
+### 4.2 Sonuçların nasıl yorumlanacağı
+
+Yorum sonuca göre seçilmesin diye aşağıdaki sorular ve ölçütler, puanlar belli olmadan yazıldı. [Commit numarası.]
+
+| Soru | Bakılan değer | Yorum |
+|---|---|---|
+| LLM bir üye kadar tutarlı mı? | LLM'in üç üyeyle ağırlıklı kappa ortalaması | Üyelerin kendi aralarındaki en düşük değerden küçük değilse evet |
+| 2 puanı güvenilir mi? | LLM'in 2 verdiği çiftlerde ortak insan puanının da 2 olma oranı | Yarının altındaysa deney sonuçları kesin değil, yalnızca eğilim olarak yorumlanır |
+| 1 puanı fazla cömert mi? | LLM'in 1 verdiği çiftlerde ortak insan puanının 0 olma oranı | Yarıyı aşarsa yalnızca 2'yi ilgili sayan dar eşik esas alınır |
+| 0 puanı ilgili ihaleleri kaçırıyor mu? | LLM'in 0 verdiği çiftlerde ortak insan puanının 1 veya 2 olma oranı | Oran havuzdaki 0 sayısıyla çarpılır, kaçırılan ilgili ihalelerin tahmini sayısı verilir |
+
+Sınır olarak yarının seçilmesinin nedeni şudur: bu sınır geçilirse puan, doğru olduğundan daha çok yanılıyor demektir. Son üç oranın her biri yaklaşık 33 çifte dayandığı için Wilson güven aralığıyla [5] birlikte verilir.
+
+İlk soruda LLM ortak insan puanıyla değil, üyelerle tek tek karşılaştırılır. Ortanca kişisel farkları azalttığı için LLM'in onunla uyumu genellikle daha yüksek çıkar. Bu değeri iki üye arasındaki uyumla karşılaştırmak LLM'i kayırırdı.
+
+Çiftler LLM'in puanlarına göre dengeli seçildiği için örnekteki aynı puan oranı bütün havuzu göstermez. Havuz için bu oran her LLM puanında ayrı hesaplanır, sonra o puanın havuzdaki payıyla ağırlıklandırılarak toplanır.
+
+Sözel karşılık için Landis ve Koch'un ölçeği [11] ağırlıksız kappa'ya uygulanır: 0,00–0,20 çok zayıf, 0,21–0,40 zayıf, 0,41–0,60 orta, 0,61–0,80 güçlü, 0,81–1,00 neredeyse tam uyumdur. Bu sınırlar yazarların kendi seçimidir, kesin kural değildir.
+
+### 4.3 Sonuçlar
+
+| Karşılaştırma | Aynı puan | Kappa | Ağırlıklı kappa | %95 güven aralığı |
+|---|---:|---:|---:|---:|
+| LLM – ortak insan puanı | [%__] | [__] | [__] | [__–__] |
+| LLM – Efe | [%__] | [__] | [__] | [__–__] |
+| LLM – Enes | [%__] | [__] | [__] | [__–__] |
+| LLM – Hikmet | [%__] | [__] | [__] | [__–__] |
+| Efe – Enes | [%__] | [__] | [__] | [__–__] |
+| Efe – Hikmet | [%__] | [__] | [__] | [__–__] |
+| Enes – Hikmet | [%__] | [__] | [__] | [__–__] |
+
+Aşağıdaki tabloda her sütun, LLM'in o puanı verdiği çiftleri gösterir:
+
+| Ortak insan puanı ↓ / LLM puanı → | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| 0 | [__] | [__] | [__] |
+| 1 | [__] | [__] | [__] |
+| 2 | [__] | [__] | [__] |
+
+[Dört sorunun cevabı ve havuz geneli için tahmin.]
+
+### 4.4 Ayrılan puanlar
+
+[LLM'in 1, ortak insan puanının 0 olduğu çiftler tek tek okunacak. Üç örnek verilecek: sorgu, ihale, puanlar ve LLM'in gerekçesi.]
+
+Yönerge hazırlanırken LLM, yalnızca "tamir" gibi genel bir kelimesi ortak olan ihalelere de 1 verme eğilimi göstermişti (test seti bölümü). Bu eğilim sürüyorsa kelime eşleşmesine dayanan BM25, geniş eşikte olduğundan iyi görünebilir.
+
+### 4.5 Sınırlılıklar
+
+- **Az sayıda çift:** 99 çift havuzun küçük bir bölümüdür. LLM'in her puanı için yaklaşık 33 çift vardır, bu yüzden 4.2'deki oranların güven aralığı geniştir.
+- **Bağımsızlık varsayımı:** Güven aralığı çiftleri birbirinden bağımsız sayar. Bazı çiftler aynı sorgudan geldiği için gerçek belirsizlik biraz daha büyük olabilir.
+- **Dengeli seçimin bilinmesi:** Üyeler, çiftlerin LLM'in üç puanından eşit sayıda seçildiğini bilerek puanlar. Bu bilgi kararlarını farkında olmadan etkileyebilir.
+- **Puanlar düzeltilmez:** İnsan puanları LLM'inkilerin yerine yazılmaz, bütün deneyler LLM puanlarıyla yapılır. Uyum düşük çıkarsa puanlar değil, sonuçların yorumu değişir.
+
 ## Kaynaklar
 
 1. Ji, Z., Lee, N., Frieske, R. ve diğerleri (2023). Survey of Hallucination in Natural Language Generation. *ACM Computing Surveys*, 55(12), 1–38. https://doi.org/10.1145/3571730
@@ -212,3 +288,8 @@ Bir soru ortalama 13,0 saniyede cevaplandı (en az 8,2, en çok 17,6 saniye; App
 4. Yang, A., Li, A., Yang, B. ve diğerleri (2025). Qwen3 Technical Report. https://arxiv.org/abs/2505.09388
 5. Wilson, E. B. (1927). Probable Inference, the Law of Succession, and Statistical Inference. *Journal of the American Statistical Association*, 22(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953
 6. Brown, L. D., Cai, T. T. ve DasGupta, A. (2001). Interval Estimation for a Binomial Proportion. *Statistical Science*, 16(2), 101–133. https://doi.org/10.1214/ss/1009213286
+7. Voorhees, E. M. (2000). Variations in relevance judgments and the measurement of retrieval effectiveness. *Information Processing & Management*, 36(5), 697–716. https://doi.org/10.1016/S0306-4573(00)00010-8
+8. Cohen, J. (1960). A Coefficient of Agreement for Nominal Scales. *Educational and Psychological Measurement*, 20(1), 37–46. https://doi.org/10.1177/001316446002000104
+9. Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. *Psychological Bulletin*, 70(4), 213–220. https://doi.org/10.1037/h0026256
+10. Efron, B. (1979). Bootstrap Methods: Another Look at the Jackknife. *The Annals of Statistics*, 7(1), 1–26. https://doi.org/10.1214/aos/1176344552
+11. Landis, J. R. ve Koch, G. G. (1977). The Measurement of Observer Agreement for Categorical Data. *Biometrics*, 33(1), 159–174. https://doi.org/10.2307/2529310
