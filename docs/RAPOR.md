@@ -222,7 +222,7 @@ Sorgular ve belgeler aynı adımlardan geçer:
 BM25, bir belgeyi sorgudaki kelimeleri ne kadar içerdiğine göre puanlar [6]. Az sayıda belgede geçen kelimeler daha değerlidir; bir kelimenin tekrarı giderek azalan katkı sağlar ve uzun belgeler dengelenir. Çalışmada BM25S kütüphanesinin [7] Lucene sürümü kullanıldı:
 
 $$
-\text{BM25}(q,d)=\sum_{t\in q}\ln\!\left(1+\frac{N-n_t+0{,}5}{n_t+0{,}5}\right)\cdot\frac{f_{t,d}}{f_{t,d}+k_1\left(1-b+b\,\frac{|d|}{L}\right)}
+\text{BM25}(q,d)=\sum_{t\in q}\ln\left(1+\frac{N-n_t+0{,}5}{n_t+0{,}5}\right)\cdot\frac{f_{t,d}}{f_{t,d}+k_1\left(1-b+b\frac{|d|}{L}\right)}
 $$
 
 Burada *N* belge sayısı, $n_t$ terimin geçtiği belge sayısı, $f_{t,d}$ terimin belgedeki sıklığı, *|d|* belgenin uzunluğu, *L* ise ortalama belge uzunluğudur. Yaygın kullanılan *k₁* = 1,2 ve *b* = 0,75 değerleri seçildi. Test sorgularına göre ayarlama yapılmadı, çünkü bu sonuçları olduğundan iyi gösterebilirdi.
@@ -250,7 +250,7 @@ BM25 yalnızca ortak kelimelere bakar. Anlamsal arama ise sorguyu ve ihaleleri a
 **İndeks ve arama.** Her ihale 768 sayılık bir vektörle gösterilir. Vektörlerin uzunluğu 1'e getirildiği için iç çarpım, kosinüs benzerliğine eşittir:
 
 $$
-\cos(q,d)=\frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{d}\rVert}=\mathbf{q}\cdot\mathbf{d}
+\cos(q,d)=\frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\lVert\mathbf{d}\rVert}=\mathbf{q}\cdot\mathbf{d}
 $$
 
 Vektörler FAISS kütüphanesinin [9] `IndexFlatIP` indeksinde tutulur. Bu indeks yaklaşık arama yapmaz: sorguyu bütün ihalelerle karşılaştırır ve en yakın 200 ihaleyi döndürür. 2.262 ihale için bu yeterince hızlıdır. Bölüm 7.4'teki 20 soruda, sorgunun vektöre çevrilmesi dahil ortalama 20 ms sürdü.
