@@ -1,0 +1,20 @@
+{"qid": "r01", "type": "single", "question": "Dokunmatik yaya butonu alımı ihalesi hangi tarihte yapıldı?", "expected": "10.08.2023", "doc_ids": ["3509"]}
+{"qid": "r02", "type": "single", "question": "Endüstriyel miras rotası yapılması ihalesinin kayıt numarası nedir?", "expected": "2020/58271", "doc_ids": ["1399"]}
+{"qid": "r03", "type": "single", "question": "Torf alımı ihalesini hangi birim açtı?", "expected": "Ağaçlandırma Şube Müdürlüğü", "doc_ids": ["3464"]}
+{"qid": "r04", "type": "single", "question": "Yapay dikey bahçe uygulaması ne zaman ihale edildi?", "expected": "21.10.2025", "doc_ids": ["6106"]}
+{"qid": "r05", "type": "single", "question": "Lozan oyununun prodüksiyon hizmeti hangi usulle ihale edildi?", "expected": "Pazarlık", "doc_ids": ["3432"]}
+{"qid": "r06", "type": "single", "question": "Roman gençler için dans eğitimi hizmeti ihalesinin kayıt numarası nedir?", "expected": "2020/282601", "doc_ids": ["1381"]}
+{"qid": "r07", "type": "single", "question": "Yürüyen merdivenler için el bandı alımını hangi birim ihale etti?", "expected": "Tesisler Bakım Onarım Şube Müdürlüğü", "doc_ids": ["6091"]}
+{"qid": "r08", "type": "single", "question": "Volkan marka itfaiye araçlarının bakım onarım ihalesi hangi tarihte yapıldı?", "expected": "25.02.2021", "doc_ids": ["1623"]}
+{"qid": "r09", "type": "multiple", "question": "Anıt ağaçların restorasyonu için yapılan ihalelerin kayıt numaraları nedir?", "expected": "2020/385743 ve 2020/385924", "doc_ids": ["1481", "1482"]}
+{"qid": "r10", "type": "multiple", "question": "Palmiye kırmızı böceği için hangi tarihlerde ihale yapıldı?", "expected": "08.07.2020, 28.09.2020 ve 07.03.2025", "doc_ids": ["1435", "1523", "3964"]}
+{"qid": "r11", "type": "multiple", "question": "Afet çadırı alımı için hangi tarihlerde ihale yapıldı?", "expected": "12.05.2020, 23.10.2024 ve 26.05.2025", "doc_ids": ["1380", "3880", "6012"]}
+{"qid": "r12", "type": "multiple", "question": "Geriatri ek hizmet binası için yapılan ihalelerin kayıt numaraları nedir?", "expected": "2025/1884441, 2025/2040999, 2025/2113992 ve 2026/1772380", "doc_ids": ["6144", "6210", "6207", "6471"]}
+{"qid": "r13", "type": "paraphrase", "question": "Yeşil elektrik alımı ihalesinin kayıt numarası nedir?", "expected": "2021/163563", "doc_ids": ["1684"]}
+{"qid": "r14", "type": "paraphrase", "question": "Deprem araştırması projesindeki otel ve yolculuk hizmeti hangi usulle ihale edildi?", "expected": "Pazarlık", "doc_ids": ["1789"]}
+{"qid": "r15", "type": "paraphrase", "question": "Yangın tüpü dolumu için hangi tarihlerde ihale yapıldı?", "expected": "11.01.2023 ve 20.02.2025", "doc_ids": ["3332", "3950"]}
+{"qid": "r16", "type": "paraphrase", "question": "Başıboş köpeklerin toplanması için hangi tarihlerde ihale yapıldı?", "expected": "01.09.2023, 07.01.2025 ve 11.06.2026", "doc_ids": ["3522", "3954", "6318"]}
+{"qid": "r17", "type": "unanswerable", "question": "Işık robotu alımı ihalesini hangi firma kazandı?", "expected": "Bu bilgi bulunan ihalelerde yer almıyor.", "doc_ids": []}
+{"qid": "r18", "type": "unanswerable", "question": "Kültürpark sergi hollerinin doğalgaza dönüşüm işinin sözleşme bedeli ne kadar?", "expected": "Bu bilgi bulunan ihalelerde yer almıyor.", "doc_ids": []}
+{"qid": "r19", "type": "unanswerable", "question": "Teleferik yapımı ihalesi hangi tarihte yapıldı?", "expected": "Bu bilgi bulunan ihalelerde yer almıyor.", "doc_ids": []}
+{"qid": "r20", "type": "unanswerable", "question": "Kar küreme aracı alımı ihalesinin kayıt numarası nedir?", "expected": "Bu bilgi bulunan ihalelerde yer almıyor.", "doc_ids": []}
