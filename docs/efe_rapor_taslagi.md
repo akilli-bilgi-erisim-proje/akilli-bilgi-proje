@@ -54,7 +54,7 @@ Boş sorgu veya bilinmeyen yöntem gibi geçersiz istekler hata koduyla geri çe
 
 - **Modeller bir kez yüklenir.** İndeksler ve arama modelleri her istekte değil, sunucu açılırken belleğe alınır.
 - **Yanlış indeksle açılmaz.** Her indeks, kurulduğu verinin özetini saklar. Veri değişmiş ama indeks yenilenmemişse sunucu hata vererek durur; aksi halde sistem fark edilmeden yanlış ihaleyi gösterebilirdi.
-- **İki arama paralel çalışır.** Birleşik aramada BM25 ve anlamsal arama aynı anda çalıştırılır. Bu veri boyutunda kazancı küçüktür: Bölüm 3'teki 20 soruda BM25 ortalama 1 ms, anlamsal arama 20 ms, yeniden sıralama ise 1,6 saniye sürdü. Daha büyük bir veride iki arama da uzayacağı için kazancın artması beklenir.
+- **İki arama paralel çalışır.** Hibrit aramada BM25 ve anlamsal arama aynı anda çalıştırılır. Bu veri boyutunda kazancı küçüktür: Bölüm 3'teki 20 soruda BM25 ortalama 1 ms, anlamsal arama 20 ms, yeniden sıralama ise 1,6 saniye sürdü. Daha büyük bir veride iki arama da uzayacağı için kazancın artması beklenir.
 - **Cevap yazıldıkça gösterilir.** Dil modelinin cevabı bitirmesi saniyeler sürer. `/api/ask` bu yüzden cevabı tek parça değil, satır satır JSON olarak gönderir. Kullanıcı önce bulunan ihaleleri görür, cevap bunun üstüne yazılır.
 - **Sorular dışarı gönderilmez.** Arama modelleri ve dil modeli bilgisayara bir kez indirilir, sonra yerelde çalışır. API anahtarı veya ücretli bir servis gerekmez.
 - **Eski sonuç yenisine karışmaz.** Yeni bir istek başlayınca süren istek iptal edilir. Arama ve karşılaştırma ekranları, eksik ya da başka bir sorguya ait cevabı göstermek yerine hata verir.
@@ -76,7 +76,7 @@ Cevaptaki her bilginin yanına kaynağının numarası yazdırılır. Kaynak gö
 
 ### 2.2 Kaynakların seçilmesi
 
-Soru, arama motoruna olduğu gibi verilir ve birleşik arama + yeniden sıralama (`hybrid_rerank`) ile ilk 5 ihale alınır. Dil modeli yalnızca bu 5 ihaleyi gördüğü için üst sıraların doğruluğu burada diğer ekranlardan daha önemlidir. [Ana deneyin sonucu bu yöntem seçimini destekliyor mu: Hikmet'in tablosuna göre yazılacak.]
+Soru, arama motoruna olduğu gibi verilir ve hibrit arama + yeniden sıralama (`hybrid_rerank`) ile ilk 5 ihale alınır. Dil modeli yalnızca bu 5 ihaleyi gördüğü için üst sıraların doğruluğu burada diğer ekranlardan daha önemlidir. [Ana deneyin sonucu bu yöntem seçimini destekliyor mu: Hikmet'in tablosuna göre yazılacak.]
 
 Kaynak sayısını modelin bir seferde okuyabildiği metin belirledi. Ollama, modeli bu bilgisayarda varsayılan olarak 4.096 tokenlık bağlamla çalıştırır. Verideki en uzun 5 ihale, yönerge ve soruyla birlikte 2.798 token tutar ve sığar. En uzun 10 ihale 4.994 token tutar ve sığmaz; bu durumda Ollama hata vermeden metnin bir kısmını atar. Kaynaklar fark edilmeden kaybolmasın diye üst sınır 5 olarak belirlendi.
 
@@ -176,13 +176,13 @@ Burada *p̂* tam doğru cevap oranı, *n* soru sayısı, *z* = 1,96'dır. Yaygı
 
 Tek yanlış cevap "Başıboş köpeklerin toplanması için hangi tarihlerde ihale yapıldı?" sorusundadır. Doğru cevap üç tarihtir. Sistem üç ihaleden yalnızca birini ilk 5'te buldu ve tarih yerine o ihalenin adını yazdı. Üç ihalenin her aşamadaki sırası:
 
-| İhale tarihi | BM25 | Anlamsal | Birleşik (RRF) | Yeniden sıralama |
+| İhale tarihi | BM25 | Anlamsal | Hibrit (RRF) | Hibrit + rerank |
 |---|---:|---:|---:|---:|
 | 01.09.2023 | 16 | 2 | 2 | 9 |
 | 07.01.2025 | bulunamadı | 11 | 24 | 16 |
 | 11.06.2026 | bulunamadı | 1 | 12 | 4 |
 
-Soruda "başıboş köpeklerin toplanması", veride "sahipsiz hayvanların yakalama, nakil ve tedavi hizmeti" yazar. Anlamsal arama bu farkı aştı ve iki ihaleyi ilk iki sıraya koydu. BM25 ise ortak kelime bulunmadığı için ikisini hiç bulamadı, üçüncüsünü de yalnızca adındaki "sokak köpeği" sayesinde 16. sıraya koydu.
+Soruda "başıboş köpeklerin toplanması", veride "sahipsiz hayvanların yakalama, nakil ve tedavi hizmeti" yazar. Anlamsal arama bu farkı aştı ve iki ihaleyi ilk iki sıraya koydu. BM25 en çok 200 aday döndürür, ancak puanı sıfır olan ihaleyi hiç listelemez. Bu soruda yalnızca 16 ihale buldu. İki doğru ihale, soruyla ortak kelimeleri olmadığı için bu listede yoktur; üçüncüsü yalnızca adındaki "sokak köpeği" sayesinde 16. ve son sıradadır.
 
 RRF iki listede de geçen ihaleleri öne çıkarır. Yalnızca anlamsal aramada 1. olan ihale 1/61 ≈ 0,016 puan alır. BM25'te 8., anlamsal aramada 21. olan köpek maması alımı ise 1/68 + 1/81 ≈ 0,027 puanla öne geçer. Yeniden sıralama modeli de adında "köpek" geçen mama alımlarını üstte bıraktı ve ilk 5 sonucun dördü mama alımı oldu. Bu soruda yalnızca anlamsal arama kullanılsaydı üç ihaleden ikisi ilk 5'e girerdi; yani birleştirme her sorguda kazandırmaz. Yöntemlerin genel karşılaştırması 60 sorguluk ana deneyde yapılır.
 
@@ -228,7 +228,7 @@ Hesabı `backend/eval/agreement.py` yapar ve sonucu `docs/results/agreement.json
 
 ### 4.2 Sonuçların nasıl yorumlanacağı
 
-Yorum sonuca göre seçilmesin diye aşağıdaki sorular ve ölçütler, puanlar belli olmadan yazıldı. [Commit numarası.]
+Yorum sonuca göre seçilmesin diye aşağıdaki sorular ve ölçütler, puanlar belli olmadan yazıldı ve depoya kaydedildi (commit `46b08fe`).
 
 | Soru | Bakılan değer | Yorum |
 |---|---|---|
