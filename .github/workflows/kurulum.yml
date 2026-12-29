@@ -40,17 +40,24 @@ jobs:
       - run: uv sync
       - run: npm --prefix frontend ci
 
+      # Buradan sonraki adımlar, öncekilerden biri hata verse de çalışır. Böylece sorunların hepsi tek denemede görülür.
       # Testler
-      - run: uv run python -m unittest discover -s tests
-      - run: node --test "frontend/tests/*.mjs"
-      - run: npm --prefix frontend run build
+      - if: ${{ !cancelled() }}
+        run: uv run python -m unittest discover -s tests
+      - if: ${{ !cancelled() }}
+        run: node --test "frontend/tests/*.mjs"
+      - if: ${{ !cancelled() }}
+        run: npm --prefix frontend run build
 
       # Veri ve model hazırlığı
-      - run: uv run python -m backend.retrieval.build_bm25
-      - run: uv run python -m backend.retrieval.prepare_hikmet build --docs data/processed/docs.jsonl --chunks data/processed/chunks.jsonl --dense-index data/index/dense_e5 --revision d128750597153bb5987e10b1c3493a34e5a4502a
+      - if: ${{ !cancelled() }}
+        run: uv run python -m backend.retrieval.build_bm25
+      - if: ${{ !cancelled() }}
+        run: uv run python -m backend.retrieval.prepare_hikmet build --docs data/processed/docs.jsonl --chunks data/processed/chunks.jsonl --dense-index data/index/dense_e5 --revision d128750597153bb5987e10b1c3493a34e5a4502a
 
       # Çalıştırma: API açılana kadar beklenir, sonra dört yöntemle arama yapılır. Ollama kurulmadığı için soru-cevap denenmez.
       - name: API'yi açıp arama yapma
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           uv run uvicorn backend.api.main:app > api.log 2>&1 &
