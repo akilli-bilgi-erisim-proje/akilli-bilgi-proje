@@ -1,7 +1,7 @@
 # TenderAI — Hikmet Özdemir: yöntem ve deney raporu taslağı
 
-Durum: yöntem bölümü geliştirme kaynaklarına göre hazır; gerçek veri/sonuç
-bölümleri henüz tamamlanmadı. Bu metin AI destekli taslaktır ve Hikmet'in kendi
+Durum (29 Aralık 2026): yöntem ve nihai veri tanımı hazır; gerçek
+arama deneylerinin sonuçları ortak ilgililik etiketlerinden sonra eklenecektir. Bu metin AI destekli taslaktır ve Hikmet'in kendi
 incelemesi ve açıklamasıyla nihai rapora çevrilmelidir.
 
 ## Anlamsal arama ve indeksleme
@@ -34,6 +34,9 @@ Cross-encoder puanı, RRF puanının üzerine eklenmez.
 
 ## Değerlendirme protokolü
 
+- Veri sürümü izmir-final-20261227-r1; 27 Aralık 2026 tarihinde dondurulan
+  İzmir Büyükşehir Belediyesi veri seti 2.262 tekil ihale ve 2.262 parça
+  içerir. Kaynak ve kapsam sınırlılıkları veri seti bölümünde açıklanır.
 - Aynı dondurulmuş veri, aynı 60 sorgu ve aynı qrels tüm karşılaştırmalarda
   kullanılmalıdır. Her sorgunun iki yöntem tarafından ortak görülmesi
   eşleştirilmiş istatistiksel karşılaştırmayı mümkün kılar.
@@ -43,12 +46,16 @@ Cross-encoder puanı, RRF puanının üzerine eklenmez.
   ilk K içindeki ilgili ilan sayısı / K; Recall@K: ilk K içindeki ilgili
   ilan sayısı / bilinen ilgili ilan sayısı. Qrels eksikliği nedeniyle
   recall korpustaki gerçek bütün ilgili ilanları bilmez.
+- İkili metrikler iki eşikle hesaplanır (puan ≥1 ve puan =2). Aynı
+  sıralamalardan iki eşik için metrikler yeniden hesaplanır; gecikme ölçümü
+  ortaktır. NDCG@10 ve NDCG üzerinden Wilcoxon sonuçları eşiğe göre değişmez.
 - NDCG@10, (2^grade-1)/log2(rank+1) toplamının ideal toplamla
   normalizasyonudur. MRR@K, her sorgunun ilk ilgili belge sırasının
   tersinin K kesmesinde ortalamasıdır. MRR kesmesi sonuç tablosunda
   açıkça yazılmalıdır.
-- Etiketsiz sonuçlar metrik hesabında sıfır kabul edilir; ilgisiz oldukları
-  ispatlanmış sayılmaz. Her gruptaki etiketsiz sonuç sayısı ve bilinen
+- Etiketsiz sonuçlar genel metrik tanımında sıfır kabul edilir; ilgisiz
+  oldukları ispatlanmış sayılmaz. Nihai iki eşikli koşuda değerlendirme
+  kesmelerinde puansız ihale bulunursa sonuç yazılmaz. Her gruptaki etiketsiz sonuç sayısı ve bilinen
   ilgili ilanı olmayan sorgu sayısı raporlanır.
 - Ana karşılaştırmada altı ikili Wilcoxon signed-rank testi, sorgu bazında
   NDCG@10 ile iki yönlü uygulanır. Holm düzeltmesi çoklu testleri kontrol
@@ -83,7 +90,9 @@ tabloları, RRF k / rerank derinliği / model tabloları ve Wilcoxon sonuçları
 gerçek bir deney çalıştırılmadan doldurulmayacaktır.
 
 Donanım: [gerçek cihaz, CPU/GPU, RAM ve OS bilgisi]
-Veri: [onaylanan kaynak ve kullanım dayanağı; dondurulan ilan/parça sayısı ve hash]
+Veri: izmir-final-20261227-r1; İzmir Büyükşehir Belediyesi açık veri (CC BY 4.0),
+2.262 ilan/parça; sıralı korpus SHA-256:
+882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4.
 Model: [E5 ve reranker revizyonları]
 Sorgu/etiket: [60 sorgu ve ortak qrels üretimi, insan değerlendirme yöntemi]
 Sınırlılıklar: [pool kapsamı, dil/model, örneklem, ölçüm koşulları]

@@ -5,7 +5,7 @@ import json
 import unittest
 
 from backend.eval.run_experiments import (
-    make_variants, run_suite, paired_wilcoxon, evaluate_variant, validate_final_inputs
+    make_variants, run_suite, paired_wilcoxon, evaluate_variant, validate_final_inputs, rescore_rankings, summarize
 )
 from backend.retrieval.engine import MODES
 from backend.eval.dataset_gate import file_sha256, validate_final_dataset
@@ -50,6 +50,29 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual({r["query_group"] for r in summaries},
                          {"all", "lexical", "semantic", "synonym", "no_overlap"})
         self.assertEqual(Counter(v.family for v in variants)["reranker_model"], 2)
+
+    def test_two_thresholds_reuse_rankings_and_match_independent_scoring(self):
+        labels = {q["qid"]: {"A": 2, "B": 1} for q in self.queries}
+        variants = make_variants()
+        first, _, stats = run_suite(lambda _: FakeEngine(), variants, self.queries, labels, k=1)
+        rescored = rescore_rankings(first, labels, k=1, threshold=2)
+        independent, summary, second_stats = run_suite(
+            lambda _: FakeEngine(), variants, self.queries, labels, k=1, threshold=2)
+        self.assertEqual(rescored, independent)
+        self.assertEqual(summarize(rescored), summary)
+        self.assertEqual(paired_wilcoxon(rescored), stats)
+        self.assertEqual(stats, second_stats)
+        self.assertEqual(first[0]["precision_at_k"], 1)
+        self.assertEqual(rescored[0]["precision_at_k"], 0)
+        self.assertEqual(first[0]["ndcg_at_10"], rescored[0]["ndcg_at_10"])
+        self.assertEqual(first[0]["ranking"], rescored[0]["ranking"])
+        self.assertEqual(first[0]["latency_ms"], rescored[0]["latency_ms"])
+
+    def test_rescore_rejects_unjudged_ndcg_or_mrr_position(self):
+        rows, _, _ = run_suite(lambda _: FakeEngine(), make_variants(),
+                               self.queries, self.qrels, k=1)
+        with self.assertRaisesRegex(ValueError, "unjudged result"):
+            rescore_rankings(rows, {q["qid"]: {"B": 1} for q in self.queries}, k=1)
 
     def test_warmup_depth_and_repeats(self):
         spec = make_variants()[0]
