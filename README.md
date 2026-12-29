@@ -117,6 +117,16 @@ Dense indeks, `prepare_hikmet build` komutuna `--revision <sürüm>` eklenerek k
 `judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Var olan havuzun, `qrels.json` dosyasının ve insan puanlama dosyalarının üzerine yazılmaz; başka bir model denemek için `--folder` ile ayrı klasör kullanılır.
 Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldurur ve bitirene kadar modelin veya diğerlerinin puanlarına bakmaz.
 
+## İnsan-LLM uyumu ve grafikler
+
+```bash
+uv run python -m backend.eval.agreement                          # insan ve model puanlarının uyumu (Cohen's kappa)
+uv run python -m backend.eval.plots --run-dir <deney klasörü>    # rapordaki sonuç grafikleri
+```
+
+Uyum için `qrels.json` ve üç kişinin doldurduğu puan dosyaları, grafikler için `run_experiments` çıktısının klasörü gerekir.
+Sonuçlar `docs/results` klasörüne yazılır. Eksik veya geliştirme verisiyle yapılmış bir deneyden grafik çizilmez.
+
 ## Testler
 
 ```bash
