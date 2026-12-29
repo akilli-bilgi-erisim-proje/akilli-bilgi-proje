@@ -30,11 +30,11 @@ from matplotlib.patheffects import withStroke
 from backend import config
 from backend.eval.report_tables import load_verified_run
 
-METHODS = {"bm25": "BM25", "dense": "Dense", "hybrid": "Hybrid", "hybrid_rerank": "Hybrid + Rerank"}
+METHODS = {"bm25": "BM25", "dense": "Anlamsal", "hybrid": "Hibrit (RRF)", "hybrid_rerank": "Hibrit + rerank"}
 QUERY_TYPES = {"lexical": "Kelime eşleşmeli", "synonym": "Eş anlamlı", "no_overlap": "Ortak kelimesiz",
                "constrained": "Koşullu"}
 NDCG, TIME = "ndcg_at_10", "median_latency_ms"  # summary.csv sütunları
-TITLES = {NDCG: "NDCG@10", TIME: "Medyan sorgu süresi"}
+TITLES = {NDCG: "NDCG@10", TIME: "Ortanca sorgu süresi"}
 NDCG_TICKS = ((0, 0.5, 1), ("0", "0,5", "1"))
 
 BLUE, INK, GRAY = "#257de0", "#191919", "#666666"

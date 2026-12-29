@@ -101,7 +101,7 @@ backend/eval         etiketleme, metrikler, deneyler, insan-LLM uyumu
 frontend             React arayüzü
 data/processed       nihai veri
 data/qrels           test sorguları ve puanlar
-docs                 veri biçimi ve rapor taslakları
+docs                 teknik rapor (RAPOR.md), veri biçimi ve deney sonuçları
 tests                Python testleri
 ```
 
