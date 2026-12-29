@@ -3,8 +3,6 @@
 Kamu ihalelerinde doğal dille arama yapan hibrit bilgi erişim sistemi. BM25 ve anlamsal aramayı RRF ile birleştirir,
 sonuçları cross-encoder ile yeniden sıralar ve yerel bir dil modeliyle kaynak gösteren cevaplar üretir.
 
-> Geliştirme aşamasında. Modüller ayrı PR'larla ekleniyor.
-
 ## Ekip ve modüller
 
 | Üye | Modüller |
@@ -13,41 +11,103 @@ sonuçları cross-encoder ile yeniden sıralar ve yerel bir dil modeliyle kaynak
 | Hikmet Özdemir | FAISS, RRF, reranker, arama motoru (`backend/retrieval`), metrikler ve deneyler (`backend/eval`) |
 | Efe Dizici | `backend/rag`, `backend/api`, `frontend`, insan-LLM uyumu ve grafikler (`backend/eval`) |
 
+## Ön koşullar
+
+- Git
+- [uv](https://docs.astral.sh/uv/) (Python 3.12'yi kendisi kurar) veya elle kurulmuş Python 3.12
+- Arayüz için Node.js 24 veya üstü
+- Soru-cevap için [Ollama](https://ollama.com)
+
+Modeller toplam yaklaşık 8,5 GB yer tutar ve internetten bir kez indirilir. API anahtarı veya ortam değişkeni gerekmez,
+varsayılan ayarlar `backend/config.py` dosyasındadır.
+
 ## Kurulum
 
-Gereksinimler: [uv](https://docs.astral.sh/uv/), Node.js 24 ve üstü, [Ollama](https://ollama.com). Python 3.12'yi uv kendisi kurar.
+1. Depoyu klonlayın:
+
+   ```bash
+   git clone https://github.com/akilli-bilgi-erisim-proje/akilli-bilgi-proje.git
+   cd akilli-bilgi-proje
+   ```
+
+2. Python paketlerini kurun:
+
+   ```bash
+   uv sync
+   ```
+
+   uv kullanmıyorsanız Python 3.12 ile sanal ortam kurun. Bu durumda sonraki komutların başındaki `uv run` yazılmaz:
+
+   ```bash
+   python3.12 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+   Windows PowerShell'de ilk iki satırın yerine `py -3.12 -m venv .venv` ve `.venv\Scripts\Activate.ps1` yazılır.
+
+3. Arayüz paketlerini kurun:
+
+   ```bash
+   npm --prefix frontend ci
+   ```
+
+4. Ollama açıkken soru-cevap modelini indirin (yaklaşık 5 GB):
+
+   ```bash
+   ollama pull qwen3:8b
+   ```
+
+## Veri ve model hazırlığı
+
+Nihai veri (2.262 ihale) `data/processed` klasöründe hazırdır, indirme gerekmez. İki arama indeksi bir kez kurulur:
 
 ```bash
-uv sync
+uv run python -m backend.retrieval.build_bm25
+uv run python -m backend.retrieval.prepare_hikmet build --docs data/processed/docs.jsonl --chunks data/processed/chunks.jsonl --dense-index data/index/dense_e5 --revision d128750597153bb5987e10b1c3493a34e5a4502a
 ```
 
-Soru-cevap için dil modeli bir kez indirilir (yaklaşık 5 GB), Ollama açık olmalıdır:
+İkinci komut E5 modelini indirir (yaklaşık 1,1 GB) ve FAISS indeksini kurar, birkaç dakika sürebilir. `--revision` modelin sürümünü sabitler.
+`data/index/dense_e5` klasörü zaten varsa komut durur; yeniden kurmak için önce bu klasörü silin.
+Veri değişirse iki indeks de yeniden kurulmalıdır, eski indeks yüklenmez.
 
-```bash
-ollama pull qwen3:8b
+## Çalıştırma
+
+1. API'yi başlatın. İlk açılışta yeniden sıralama modeli indirilir (yaklaşık 2,1 GB):
+
+   ```bash
+   uv run uvicorn backend.api.main:app
+   ```
+
+   `Application startup complete` yazısı çıkınca API hazırdır. Adresler `http://localhost:8000/docs` sayfasında denenebilir.
+
+2. Arayüzü ikinci bir terminalde, yine proje klasöründe başlatın:
+
+   ```bash
+   npm --prefix frontend run dev
+   ```
+
+3. Tarayıcıda `http://localhost:5173` adresini açın. Arama, Karşılaştırma ve Soru-Cevap sekmeleri görünür.
+   Örnek arama: "bisiklet yolu yapımı", örnek soru: "Su sayacı alımının ihale tarihi nedir?"
+
+## Proje yapısı
+
+```text
+backend/ingest       veriyi indirme ve hazırlama
+backend/retrieval    BM25, FAISS, RRF, yeniden sıralama ve arama motoru
+backend/rag          kaynak gösteren cevap üretimi
+backend/api          FastAPI adresleri
+backend/eval         etiketleme, metrikler, deneyler, insan-LLM uyumu
+frontend             React arayüzü
+data/processed       nihai veri
+data/qrels           test sorguları ve puanlar
+docs                 veri biçimi ve rapor taslakları
+tests                Python testleri
 ```
 
-uv kullanmadan, Python 3.12 ile:
+## Verinin hazırlanışı
 
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-`requirements.txt` elle düzenlenmez. Bağımlılık değişince yeniden üretilir:
-
-```bash
-uv export --no-hashes --no-dev -o requirements.txt
-```
-
-Nihai veri eklenene kadar örnek veriyle çalışmak için (macOS/Linux):
-
-```bash
-export TENDERAI_DATA_DIR=data/sample
-```
-
-## Veriyi hazırlama
+Nihai veri 27 Aralık 2026'da bu iki komutla üretildi ve donduruldu. Kaynak zamanla değiştiği için komutlar yeniden çalıştırılmaz:
 
 ```bash
 uv run python -m backend.ingest.fetch_izmir    # açık veriyi data/raw klasörüne indirir
@@ -55,67 +115,33 @@ uv run python -m backend.ingest.prepare        # data/processed altında docs.js
 ```
 
 Servis istek sınırı uyguladığı için indirme yavaş yapılır. `prepare`, veri sürümünü karşılaştırmak için iki dosyanın SHA-256 değerini yazar.
-Veri dondurulduktan sonra bu adımlar yeniden çalıştırılmaz, çünkü kaynak zamanla değişir.
-
-## BM25 indeksi
-
-```bash
-uv run python -m backend.retrieval.build_bm25               # snowball
-uv run python -m backend.retrieval.build_bm25 --stem all    # gövdeleme deneyi için üç indeks
-```
-
-İndeksler `data/index/bm25_<gövdeleme>` klasörüne yazılır. Veri değişirse yeniden oluşturulmalıdır, eski indeks yüklenmez.
-
-## Dense indeks
-
-Örnek veride, önce kullanılmayan bir indeks klasörü seçerek:
-
-```bash
-uv run python -m backend.retrieval.prepare_hikmet build \
-  --docs data/sample/docs.jsonl --chunks data/sample/chunks.jsonl \
-  --dense-index data/index/dense_e5 --device cpu
-```
-
-Komut E5 modelini indirip FAISS indeksi oluşturur. İndeks klasörü önceden
-var olmamalıdır; veri veya model değişirse ayrı bir indeks oluşturun. Nihai
-veri hazır olduğunda dosya yollarını o veri sürümüne göre değiştirin.
-
-## API
-
-Önce BM25 ve dense indeksleri kurulmalıdır. Örnek veriyle:
-
-```bash
-TENDERAI_DATA_DIR=data/sample uv run uvicorn backend.api.main:app
-```
-
-Adresler `http://localhost:8000/docs` sayfasında denenebilir.
-
-## Arayüz
-
-API çalışırken ikinci bir terminalde, proje klasöründe:
-
-```bash
-npm --prefix frontend ci
-npm --prefix frontend run dev
-```
-
-Arayüz `http://localhost:5173` adresinde açılır. `/api` istekleri `http://127.0.0.1:8000` adresindeki API'ye yönlendirilir.
 
 ## Etiketleme
 
-Üç gövdeleme seçeneğinin BM25 indeksleri, dense indeks ve `data/qrels/queries.jsonl` hazır olmalıdır. Ollama açık olmalı ve `gemma3:12b` indirilmiş olmalıdır.
+Dense indeks ve `data/qrels/queries.jsonl` hazır olmalıdır. Ollama açık olmalı ve `gemma3:12b` indirilmiş olmalıdır.
 
 ```bash
+uv run python -m backend.retrieval.build_bm25 --stem all    # üç gövdeleme seçeneğinin BM25 indeksleri
 uv run python -m backend.eval.labeling pool      # deneylerdeki bütün ayarların sonuçlarını havuzlar
 uv run python -m backend.eval.labeling judge     # havuzu yerel modele puanlatır, qrels.json üretir
 uv run python -m backend.eval.labeling sheets    # üç kişi için aynı 99 çiftlik kör puanlama dosyaları
 uv run python -m backend.eval.labeling check --results <deney klasörü>    # deney bu havuzla mı yapılmış, puansız ihale var mı
 ```
 
-Dense indeks, `prepare_hikmet build` komutuna `--revision <sürüm>` eklenerek kurulmalıdır. Deneylerde yeniden sıralama modelleri de `pool.json` içindeki `reranker_revisions` sürümleriyle, `--reranker MODEL@SÜRÜM` biçiminde verilir.
+Dense indeks yukarıdaki gibi `--revision` ile kurulmuş olmalıdır. Deneylerde yeniden sıralama modelleri de `pool.json` içindeki `reranker_revisions` sürümleriyle, `--reranker MODEL@SÜRÜM` biçiminde verilir.
 
 `judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Var olan havuzun, `qrels.json` dosyasının ve insan puanlama dosyalarının üzerine yazılmaz; başka bir model denemek için `--folder` ile ayrı klasör kullanılır.
 Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldurur ve bitirene kadar modelin veya diğerlerinin puanlarına bakmaz.
+
+## İnsan-LLM uyumu ve grafikler
+
+```bash
+uv run python -m backend.eval.agreement                          # insan ve model puanlarının uyumu (Cohen's kappa)
+uv run python -m backend.eval.plots --run-dir <deney klasörü>    # rapordaki sonuç grafikleri
+```
+
+Uyum için `qrels.json` ve üç kişinin doldurduğu puan dosyaları, grafikler için `run_experiments` çıktısının klasörü gerekir.
+Sonuçlar `docs/results` klasörüne yazılır. Eksik veya geliştirme verisiyle yapılmış bir deneyden grafik çizilmez.
 
 ## Testler
 
@@ -129,11 +155,12 @@ node --test "frontend/tests/*.mjs"
 - Herkes kendi hesabından ve kendi branch'inden çalışır, `main`'e PR ile girilir.
 - PR'ları sırayla inceliyoruz: Enes'inkini Hikmet, Hikmet'inkini Efe, Efe'ninkini Enes.
 - Önceki çalışmadan alınan kod PR açıklamasında belirtilir.
+- `requirements.txt` elle düzenlenmez, bağımlılık değişince yeniden üretilir: `uv export --no-hashes --no-dev -o requirements.txt`
 - Veri formatı: [docs/VERI-FORMATI.md](docs/VERI-FORMATI.md)
 
 ## Veri kaynağı
 
 Veri, İzmir Büyükşehir Belediyesi'nin
 [Sonuçlanan İhale Bilgileri](https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri) veri setinden alınır
-([CC BY 4.0](https://acikveri.bizizmir.com/tr/license)). Ayrıntılar: [data/sample/KAYNAK.md](data/sample/KAYNAK.md)
+([CC BY 4.0](https://acikveri.bizizmir.com/tr/license)). Ayrıntılar: [data/processed/KAYNAK.md](data/processed/KAYNAK.md)
 

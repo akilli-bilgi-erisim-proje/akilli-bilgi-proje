@@ -1,0 +1,1176 @@
+{
+ "settings": {
+  "model": "qwen3:8b",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "system_prompt": "Sen kamu ihaleleri hakkındaki soruları cevaplayan bir asistansın.\n- Yalnızca verilen kaynaklardaki bilgileri kullan, tahmin yürütme.\n- Kullandığın her bilginin sonuna kaynağının numarasını köşeli parantezle yaz, örneğin [1] veya [2][3].\n- Soruyla ilgisi olmayan kaynaklardan söz etme.\n- Cevap kaynaklarda yoksa yalnızca şunu yaz: Bu bilgi bulunan ihalelerde yer almıyor.\n- Kısa ve Türkçe cevap ver.\n- Soruya uyan ihale birden fazlaysa hepsini ayrı satırlarda, tarihiyle ve kaynak numarasıyla yaz.",
+  "max_sources": 5,
+  "docs_sha256": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+  "questions_sha256": "5ea07453f56c3cdc1b10ba17697eefdc12f574d411ad44030978ba2e9cdfb792"
+ },
+ "rows": [
+  {
+   "qid": "r01",
+   "type": "single",
+   "question": "Dokunmatik yaya butonu alımı ihalesi hangi tarihte yapıldı?",
+   "expected": "10.08.2023",
+   "doc_ids": [
+    "3509"
+   ],
+   "answer": "10.08.2023 [1]",
+   "sources": [
+    {
+     "doc_id": "3509",
+     "title": "DOKUNMATİK YAYA BUTONU ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İzmir Ulaşım Merkezi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "10.08.2023 10:00",
+     "ikn": "2023/666566"
+    },
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    },
+    {
+     "doc_id": "1874",
+     "title": "Elhamra Sahnesi İçin Işık Kontrol Masası ve Dokunmatik Ekran Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Şehir Tiyatroları Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "29.09.2021 16:00",
+     "ikn": "2021/583873"
+    },
+    {
+     "doc_id": "6355",
+     "title": "YAĞMURLUK BUTON ROZET VE MEFRUŞAT ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Engelli Çalışmaları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "21.07.2026 10:00",
+     "ikn": "2026/1137642"
+    },
+    {
+     "doc_id": "3291",
+     "title": "2023 YILI İÇİN AKARYAKIT VE YAKACAK ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İkmal Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "18.11.2022 14:30",
+     "ikn": "2022/1090165"
+    }
+   ],
+   "cited": [
+    "3509"
+   ],
+   "seconds": 11.1,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r02",
+   "type": "single",
+   "question": "Endüstriyel miras rotası yapılması ihalesinin kayıt numarası nedir?",
+   "expected": "2020/58271",
+   "doc_ids": [
+    "1399"
+   ],
+   "answer": "2020/58271 [1]",
+   "sources": [
+    {
+     "doc_id": "1399",
+     "title": "ENDÜSTRİYEL MİRAS ROTASI YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "26.02.2020 10:00",
+     "ikn": "2020/58271"
+    },
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    },
+    {
+     "doc_id": "6229",
+     "title": "2026-2027 YILLARI İÇİN TAŞIT KİRALANMASI HİZMET ALIMI - 2025/2424587 İKN",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "02.02.2026 10:00",
+     "ikn": "2025/2424587"
+    },
+    {
+     "doc_id": "2918",
+     "title": "MUHTELİF HIRDAVAT, AVADANLIK, ELEKTRİK MALZEMESİ VE ENDÜSTRİYEL ÇALIŞMA TEZGAHI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İzmir Ulaşım Merkezi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "26.10.2021 10:00",
+     "ikn": "2021/591227"
+    },
+    {
+     "doc_id": "6497",
+     "title": "ENDÜSTRİYEL DRONE ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Mal Alımları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "11.11.2026 11:00",
+     "ikn": "2026/1935280"
+    }
+   ],
+   "cited": [
+    "1399"
+   ],
+   "seconds": 12.0,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r03",
+   "type": "single",
+   "question": "Torf alımı ihalesini hangi birim açtı?",
+   "expected": "Ağaçlandırma Şube Müdürlüğü",
+   "doc_ids": [
+    "3464"
+   ],
+   "answer": "İzmir Büyükşehir Belediyesi Ağaçlandırma Şube Müdürlüğü [1].",
+   "sources": [
+    {
+     "doc_id": "3464",
+     "title": "Siyah Sphagnum Torf ve Peyzaj Amaçlı Cüruf Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Ağaçlandırma Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "12.06.2023 14:30",
+     "ikn": "2023/503597"
+    },
+    {
+     "doc_id": "3141",
+     "title": "ÇÖP TORBASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kuzey Alanları Bakım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "25.05.2022 11:00",
+     "ikn": "2022/389084"
+    },
+    {
+     "doc_id": "1866",
+     "title": "ÇÖP TORBASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Atık Yönetim Tesisleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "21.09.2021 10:00",
+     "ikn": "2021/497921"
+    },
+    {
+     "doc_id": "3139",
+     "title": "ÇÖP TORBASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Atık Yönetim Tesisleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "20.05.2022 10:00",
+     "ikn": "2022/393407"
+    },
+    {
+     "doc_id": "328",
+     "title": "ÇÖP TORBASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Güney Alanları Bakım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "06.03.2020 10:00",
+     "ikn": "2020/68546"
+    }
+   ],
+   "cited": [
+    "3464"
+   ],
+   "seconds": 8.2,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r04",
+   "type": "single",
+   "question": "Yapay dikey bahçe uygulaması ne zaman ihale edildi?",
+   "expected": "21.10.2025",
+   "doc_ids": [
+    "6106"
+   ],
+   "answer": "21.10.2025 [1]",
+   "sources": [
+    {
+     "doc_id": "6106",
+     "title": "YAPAY DİKEY BAHÇE UYGULAMASI İŞİ",
+     "institution": "İzmir Büyükşehir Belediyesi Kuzey Alanları Bakım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "21.10.2025 10:00",
+     "ikn": "2025/1596777"
+    },
+    {
+     "doc_id": "1519",
+     "title": "DİKEY KABİNLİ KAPALI ENGELLİ PLATFORMU (MONTAJLI) ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültürpark Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "28.09.2020 14:30",
+     "ikn": "2020/476322"
+    },
+    {
+     "doc_id": "6524",
+     "title": "2027 YILI 1. DÖNEM SEBZE VE MEYVE ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İzmir Doğal Yaşam Parkı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "04.12.2026 14:30",
+     "ikn": "2026/2230003"
+    },
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    },
+    {
+     "doc_id": "2958",
+     "title": "İZMİR BÜYÜKŞEHİR BELEDİYESİ SINIRLARI İÇERİSİNDE BULUNAN REFÜJ, KAVŞAK VE PARK ALANLARINDA YEŞİL ALAN VE SULAMA TESİSATI, ONARIM, TADİLAT VE YENİLEME YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Park ve Bahçeler Dairesi Başkanlığı",
+     "procedure": "Açık",
+     "tender_date": "26.10.2021 10:00",
+     "ikn": "2021/566152"
+    }
+   ],
+   "cited": [
+    "6106"
+   ],
+   "seconds": 12.5,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r05",
+   "type": "single",
+   "question": "Lozan oyununun prodüksiyon hizmeti hangi usulle ihale edildi?",
+   "expected": "Pazarlık",
+   "doc_ids": [
+    "3432"
+   ],
+   "answer": "Lozan oyununun prodüksiyon hizmeti pazarlık usulüyle ihale edildi [1].",
+   "sources": [
+    {
+     "doc_id": "3432",
+     "title": "LOZAN OYUNU PRODÜKSİYON HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "03.05.2023 14:00",
+     "ikn": "2023/431612"
+    },
+    {
+     "doc_id": "1505",
+     "title": "KUVAYİ MİLLİYE ADLI OYUN İÇİN PRODÜKSİYON VE GÖSTERİM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "16.09.2020 10:00",
+     "ikn": "2020/423441"
+    },
+    {
+     "doc_id": "1487",
+     "title": "GANGSTER ADLI TİYATRO OYUNUNUN PRODÜKSİYON VE GÖSTERİM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "02.09.2020 10:00",
+     "ikn": "2020/407802"
+    },
+    {
+     "doc_id": "1497",
+     "title": "DON KİŞOT'UN RÜYASI ADLI ÇOCUK TİYATROSU OYUNU PRODÜKSİYON VE GÖSTERİM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "10.09.2020 10:00",
+     "ikn": "2020/424175"
+    },
+    {
+     "doc_id": "1631",
+     "title": "ULUSLARARASI MARATON İZMİR YARIŞININ TANITIMI İÇİN KISA FİLM ÇEKİMİ VE PRODÜKSİYON HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Spor Çalışmaları Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "02.04.2021 11:00",
+     "ikn": "2021/187750"
+    }
+   ],
+   "cited": [
+    "3432"
+   ],
+   "seconds": 12.9,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r06",
+   "type": "single",
+   "question": "Roman gençler için dans eğitimi hizmeti ihalesinin kayıt numarası nedir?",
+   "expected": "2020/282601",
+   "doc_ids": [
+    "1381"
+   ],
+   "answer": "2020/282601 [1]",
+   "sources": [
+    {
+     "doc_id": "1381",
+     "title": "ROMAN GENÇLER İÇİN DANS EĞİTİMİ HİZMETİ",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "10.06.2020 14:30",
+     "ikn": "2020/282601"
+    },
+    {
+     "doc_id": "1702",
+     "title": "BALE TOPLULUĞU İLE DANS VE RİTİM TOPLULUKLARI İÇİN EĞİTİM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "30.04.2021 14:00",
+     "ikn": "2021/196737"
+    },
+    {
+     "doc_id": "1704",
+     "title": "BALE TOPLULUĞU İLE DANS VE RİTİM TOPLILUKLARI İÇİN EĞİTİM HİZZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "30.04.2021 14:00",
+     "ikn": "2021/196737"
+    },
+    {
+     "doc_id": "1470",
+     "title": "BALE TOPLULUĞU İLE DANS VE RİTM TOPLULUKLARI İÇİN EĞİTİM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "24.09.2020 09:21",
+     "ikn": "2020/385674"
+    },
+    {
+     "doc_id": "3084",
+     "title": "ULUSLARARASI GENÇLİK VE DANS FESTİVALİ ORGANİZASYON HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "17.05.2022 14:30",
+     "ikn": "2022/388712"
+    }
+   ],
+   "cited": [
+    "1381"
+   ],
+   "seconds": 11.9,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r07",
+   "type": "single",
+   "question": "Yürüyen merdivenler için el bandı alımını hangi birim ihale etti?",
+   "expected": "Tesisler Bakım Onarım Şube Müdürlüğü",
+   "doc_ids": [
+    "6091"
+   ],
+   "answer": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü, 30.09.2025 tarihinde 2025/1340259 numaralı ihale ile yürüyen merdivenlerde kullanılmak üzere el bandı ve el bandı yapıştırma kiti alımını ihale etti [1].",
+   "sources": [
+    {
+     "doc_id": "6091",
+     "title": "Yürüyen Merdivenlerde Kullanılmak Üzere El Bandı ve El Bandı Yapıştırma Kiti Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "30.09.2025 15:30",
+     "ikn": "2025/1340259"
+    },
+    {
+     "doc_id": "1557",
+     "title": "YÜRÜYEN MERDİVEN ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "09.11.2020 10:00",
+     "ikn": "2020/543677"
+    },
+    {
+     "doc_id": "6324",
+     "title": "Yürüyen Merdivenlere Zincir ve Zincir Aksamları Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "09.06.2026 10:00",
+     "ikn": "2026/789463"
+    },
+    {
+     "doc_id": "3777",
+     "title": "YÜRÜYEN MERDİVENLERE VE ASANSÖRLERE YEDEK PARÇA ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "31.07.2024 14:30",
+     "ikn": "2024/825913"
+    },
+    {
+     "doc_id": "1825",
+     "title": "YÜRÜYEN MERDİVEN BASAMAK ZİNCİRİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "23.08.2021 14:30",
+     "ikn": "2021/408615"
+    }
+   ],
+   "cited": [
+    "6091"
+   ],
+   "seconds": 14.4,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r08",
+   "type": "single",
+   "question": "Volkan marka itfaiye araçlarının bakım onarım ihalesi hangi tarihte yapıldı?",
+   "expected": "25.02.2021",
+   "doc_ids": [
+    "1623"
+   ],
+   "answer": "25.02.2021 [1]",
+   "sources": [
+    {
+     "doc_id": "1623",
+     "title": "VOLKAN MARKA ÜSTYAPILI İTFAİYE ARAÇLARINA BAKIM ONARIM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Mekatronik Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "25.02.2021 11:00",
+     "ikn": "2021/16035"
+    },
+    {
+     "doc_id": "3232",
+     "title": "MERCEDES ATEGO MARKA İTFAİYE ARACININ BAKIM ONARIM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Mekatronik Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "19.09.2022 11:00",
+     "ikn": "2022/871261"
+    },
+    {
+     "doc_id": "6036",
+     "title": "Römork Tipi Yangın Tankerlerinde Kullanılmak Üzere Bakım ve Onarım Malzemesi Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Orman Köyleri ve Kırsal Alan Yangınları Müdahale Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "14.07.2025 14:30",
+     "ikn": "2025/881290"
+    },
+    {
+     "doc_id": "3323",
+     "title": "MUHTELİF MARKA ARAÇLARIN BAKIM ONARIM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Mekatronik Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "11.01.2023 11:00",
+     "ikn": "2022/1385469"
+    },
+    {
+     "doc_id": "3238",
+     "title": "Hırdavat Malzemeleri ve Tamir Bakım Aletleri Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Planlama ve Destek Hizmetleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "17.10.2022 16:59",
+     "ikn": "2022/857045"
+    }
+   ],
+   "cited": [
+    "1623"
+   ],
+   "seconds": 11.7,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r09",
+   "type": "multiple",
+   "question": "Anıt ağaçların restorasyonu için yapılan ihalelerin kayıt numaraları nedir?",
+   "expected": "2020/385743 ve 2020/385924",
+   "doc_ids": [
+    "1481",
+    "1482"
+   ],
+   "answer": "2020/385743 [1]  \n2020/385924 [2]",
+   "sources": [
+    {
+     "doc_id": "1481",
+     "title": "ANIT AĞAÇ RESTORASYONU, BAKIM VE ONARIM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Hizmet Alımları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "27.08.2020 10:00",
+     "ikn": "2020/385743"
+    },
+    {
+     "doc_id": "1482",
+     "title": "ANIT AĞAÇ RESTORASYONU, BAKIM VE ONARIM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Hizmet Alımları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "27.08.2020 14:30",
+     "ikn": "2020/385924"
+    },
+    {
+     "doc_id": "3217",
+     "title": "KONAK İLÇESİ PAZARYERİ MAHALLESİ 1546 ADA (120-122-123-124-125-129) PARSELLERDE BULUNAN YAPILARIN RESTORASYONU YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "İstisna",
+     "tender_date": "07.07.2022 10:00",
+     "ikn": "2022/440713"
+    },
+    {
+     "doc_id": "1774",
+     "title": "10 EKİM ANITI VE ANMA YERİ YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Yeşil Alanlar Yapım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "02.08.2021 10:00",
+     "ikn": "2021/415062"
+    },
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    }
+   ],
+   "cited": [
+    "1481",
+    "1482"
+   ],
+   "seconds": 14.4,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r10",
+   "type": "multiple",
+   "question": "Palmiye kırmızı böceği için hangi tarihlerde ihale yapıldı?",
+   "expected": "08.07.2020, 28.09.2020 ve 07.03.2025",
+   "doc_ids": [
+    "1435",
+    "1523",
+    "3964"
+   ],
+   "answer": "08.07.2020 [1]  \n28.09.2020 [3]  \n07.03.2025 [2]",
+   "sources": [
+    {
+     "doc_id": "1435",
+     "title": "Palmiye Kırmızı Böcegi Zararlarından Dolayı Phoenix Ağaçlarının İmha Hizmeti Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Güney Alanları Bakım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.07.2020 10:00",
+     "ikn": "2020/293295"
+    },
+    {
+     "doc_id": "3964",
+     "title": "PALMİYE KIRMIZI BÖCEĞİ ZARARLISININ TESPİTİNİ SAĞLAYAN SİSMİK SENSÖR SİSTEMİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültürpark Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "07.03.2025 14:30",
+     "ikn": "2025/167165"
+    },
+    {
+     "doc_id": "1523",
+     "title": "PALMİYE KIRMIZI BÖCEĞİ ZARARINDAN DOLAYI KURUMUŞ OLAN PHOENİX AĞAÇLARININ İMHA HİZMETİ",
+     "institution": "İzmir Büyükşehir Belediyesi Kuzey Alanları Bakım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "28.09.2020 11:00",
+     "ikn": "2020/475940"
+    },
+    {
+     "doc_id": "263",
+     "title": "2020 YILI İÇİN SIĞIR ETİ (KARKAS KIRMIZI ET) VE PİLİÇ ETİ (BÜTÜN PİLİÇ) ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İzmir Doğal Yaşam Parkı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "29.11.2019 14:30",
+     "ikn": "2019/559391"
+    },
+    {
+     "doc_id": "1584",
+     "title": "2021 YILI İÇİN SIĞIR ETİ (KARKAS KIRMIZI ET) VE PİLİÇ ETİ (BÜTÜN PİLİÇ) ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İzmir Doğal Yaşam Parkı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "23.12.2020 10:00",
+     "ikn": "2020/647010"
+    }
+   ],
+   "cited": [
+    "1435",
+    "1523",
+    "3964"
+   ],
+   "seconds": 14.4,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r11",
+   "type": "multiple",
+   "question": "Afet çadırı alımı için hangi tarihlerde ihale yapıldı?",
+   "expected": "12.05.2020, 23.10.2024 ve 26.05.2025",
+   "doc_ids": [
+    "1380",
+    "3880",
+    "6012"
+   ],
+   "answer": "12.05.2020 [1]  \n26.05.2025 [2]  \n23.10.2024 [3]",
+   "sources": [
+    {
+     "doc_id": "1380",
+     "title": "Afet Çadırı Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Arama Kurtarma Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "12.05.2020 10:00",
+     "ikn": "2020/191043"
+    },
+    {
+     "doc_id": "6012",
+     "title": "Afet Çadırı ve Elektrikli Çadır Isıtıcı Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Sosyal Hizmetler ve Yardımlar Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "26.05.2025 10:00",
+     "ikn": "2025/567965"
+    },
+    {
+     "doc_id": "3880",
+     "title": "AFET ( YÖNETİM VE BARINMA) ÇADIRI VE ISITICI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Afet Koordinasyon Merkezi Şube Müdürlüğü (Akom)",
+     "procedure": "Açık",
+     "tender_date": "23.10.2024 14:30",
+     "ikn": "2024/1307726"
+    },
+    {
+     "doc_id": "6303",
+     "title": "AFET ACİL DURUM TELSİZ CİHAZLARI VE AKSESUARLARI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Bilgi Ağları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "05.05.2026 14:30",
+     "ikn": "2026/563399"
+    },
+    {
+     "doc_id": "6068",
+     "title": "AFET ACİL DURUM TELSİZ CİHAZLARI VE AKSESUARLARI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Bilgi Ağları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "27.08.2025 10:00",
+     "ikn": "2025/1089284"
+    }
+   ],
+   "cited": [
+    "1380",
+    "6012",
+    "3880"
+   ],
+   "seconds": 12.4,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r12",
+   "type": "multiple",
+   "question": "Geriatri ek hizmet binası için yapılan ihalelerin kayıt numaraları nedir?",
+   "expected": "2025/1884441, 2025/2040999, 2025/2113992 ve 2026/1772380",
+   "doc_ids": [
+    "6144",
+    "6210",
+    "6207",
+    "6471"
+   ],
+   "answer": "2025/2040999 [1]  \n2026/1772380 [2]  \n2025/2113992 [3]  \n2025/1884441 [4]",
+   "sources": [
+    {
+     "doc_id": "6210",
+     "title": "GERİATRİ EK HİZMET BİNASI İÇİN MOBİLYA, BEYAZ EŞYA, VE MUHTELİF MALZEME ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Huzurevi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "22.12.2025 11:00",
+     "ikn": "2025/2040999"
+    },
+    {
+     "doc_id": "6471",
+     "title": "GERİATRİ EK HİZMET BİNASI İÇİN MOBİLYA, BEYAZ EŞYA, MUHTELİF MALZEME VE AKÜLÜ TRANSPALET ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Huzurevi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "14.10.2026 14:30",
+     "ikn": "2026/1772380"
+    },
+    {
+     "doc_id": "6207",
+     "title": "GERİATRİ EK HİZMET BİNASI İÇİN TIBBİ MALZEME ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Huzurevi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "29.12.2025 10:00",
+     "ikn": "2025/2113992"
+    },
+    {
+     "doc_id": "6144",
+     "title": "GERİATRİ EK HİZMET BİNASI İÇİN TIBBİ CİHAZ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Huzurevi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "25.11.2025 11:30",
+     "ikn": "2025/1884441"
+    },
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    }
+   ],
+   "cited": [
+    "6210",
+    "6471",
+    "6207",
+    "6144"
+   ],
+   "seconds": 17.6,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r13",
+   "type": "paraphrase",
+   "question": "Yeşil elektrik alımı ihalesinin kayıt numarası nedir?",
+   "expected": "2021/163563",
+   "doc_ids": [
+    "1684"
+   ],
+   "answer": "2021/163563 [3]",
+   "sources": [
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    },
+    {
+     "doc_id": "6311",
+     "title": "SIHHİ TESİSAT VE YEDEK PARÇA MALZEMELERİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Yeşil Alanlar Yapım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "13.05.2026 10:00",
+     "ikn": "2026/591644"
+    },
+    {
+     "doc_id": "1684",
+     "title": "Serbest Piyasadan Yenilenebilir Enerji Kaynak Sertifikalı Elektrik Enerjisi Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "26.04.2021 10:00",
+     "ikn": "2021/163563"
+    },
+    {
+     "doc_id": "1545",
+     "title": "AŞIK VEYSEL REKREASYON ALANINA İLAVE AYDINLATMA YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Makine ve Elektrik Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "19.10.2020 10:00",
+     "ikn": "2020/504322"
+    },
+    {
+     "doc_id": "1490",
+     "title": "AYDINLATMA VE ELEKTRİK MALZEMELERİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Güney Alanları Bakım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "07.09.2020 10:00",
+     "ikn": "2020/403004"
+    }
+   ],
+   "cited": [
+    "1684"
+   ],
+   "seconds": 12.2,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r14",
+   "type": "paraphrase",
+   "question": "Deprem araştırması projesindeki otel ve yolculuk hizmeti hangi usulle ihale edildi?",
+   "expected": "Pazarlık",
+   "doc_ids": [
+    "1789"
+   ],
+   "answer": "İhale usulü: Pazarlık [1].",
+   "sources": [
+    {
+     "doc_id": "1789",
+     "title": "İzmir İli Deprem Araştırması Ortak Hizmet Projesi Protokollerine Ait Konaklama ve Ulaşım Hizmeti Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Afet ve Risk Yönetimi Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "27.08.2021 11:00",
+     "ikn": "2021/505751"
+    },
+    {
+     "doc_id": "6232",
+     "title": "2026 YILI ULAŞIM VE KONAKLAMA HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "03.02.2026 10:00",
+     "ikn": "2025/2469295"
+    },
+    {
+     "doc_id": "6167",
+     "title": "2026 YILI İÇİN ULAŞIM VE KONAKLAMA HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Şehir Tiyatroları Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2025 11:00",
+     "ikn": "2025/1950099"
+    },
+    {
+     "doc_id": "3952",
+     "title": "2025 YILI ULAŞIM VE KONAKLAMA HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Kültür ve Sanat Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "13.02.2025 10:00",
+     "ikn": "2025/62760"
+    },
+    {
+     "doc_id": "5989",
+     "title": "KONAKLAMA HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Sosyal Hizmetler ve Yardımlar Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "14.05.2025 10:31",
+     "ikn": "2025/265774"
+    }
+   ],
+   "cited": [
+    "1789"
+   ],
+   "seconds": 11.6,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r15",
+   "type": "paraphrase",
+   "question": "Yangın tüpü dolumu için hangi tarihlerde ihale yapıldı?",
+   "expected": "11.01.2023 ve 20.02.2025",
+   "doc_ids": [
+    "3332",
+    "3950"
+   ],
+   "answer": "11.01.2023 [1]  \n20.02.2025 [2]",
+   "sources": [
+    {
+     "doc_id": "3332",
+     "title": "2023 YILI KURU KİMYEVİ TOZLU YANGIN SÖNDÜRME CİHAZLARI DOLUM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Yangın ve Acil Müdahale Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "11.01.2023 14:00",
+     "ikn": "2022/1457782"
+    },
+    {
+     "doc_id": "3950",
+     "title": "Kuru Kimyevi Tozlu Yangın Söndürme Cihazları Dolum Hizmeti Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Yangın ve Acil Müdahale Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "20.02.2025 11:00",
+     "ikn": "2025/92839"
+    },
+    {
+     "doc_id": "3404",
+     "title": "CAFS SİSTEMİ İÇİN YEDEK HAVA TÜPÜ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Yangın ve Acil Müdahale Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "03.04.2023 13:30",
+     "ikn": "2023/260506"
+    },
+    {
+     "doc_id": "1421",
+     "title": "YANGIN HORTUMU VE REKOR ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Yangın ve Acil Müdahale Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "17.07.2020 10:00",
+     "ikn": "2020/313209"
+    },
+    {
+     "doc_id": "1356",
+     "title": "YANGIN SÖNDÜRME KÖPÜĞÜ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi İtfaiye Yangın ve Acil Müdahale Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "17.04.2020 10:00",
+     "ikn": "2020/145787"
+    }
+   ],
+   "cited": [
+    "3332",
+    "3950"
+   ],
+   "seconds": 12.1,
+   "correct": 2,
+   "supported": 1
+  },
+  {
+   "qid": "r16",
+   "type": "paraphrase",
+   "question": "Başıboş köpeklerin toplanması için hangi tarihlerde ihale yapıldı?",
+   "expected": "01.09.2023, 07.01.2025 ve 11.06.2026",
+   "doc_ids": [
+    "3522",
+    "3954",
+    "6318"
+   ],
+   "answer": "2026 YILI İZMİR İL SINIRLARI İÇERİSİNDE SAHİPSİZ HAYVANLARIN YAKALAMA, NAKİL VE TEDAVİ HİZMETİ ALIMI [4]",
+   "sources": [
+    {
+     "doc_id": "3010",
+     "title": "2022 YILI İÇİN KEDİ VE KÖPEK MAMASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Hayvan Sağlığı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "24.01.2022 10:00",
+     "ikn": "2021/874244"
+    },
+    {
+     "doc_id": "1371",
+     "title": "KÖPEK MAMASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Hayvan Sağlığı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "20.04.2020 14:30",
+     "ikn": "2020/166053"
+    },
+    {
+     "doc_id": "3704",
+     "title": "KURU KEDİ VE KÖPEK MAMASI ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Hayvan Sağlığı Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "01.04.2024 14:30",
+     "ikn": "2024/420263"
+    },
+    {
+     "doc_id": "6318",
+     "title": "2026 YILI İZMİR İL SINIRLARI İÇERİSİNDE SAHİPSİZ HAYVANLARIN YAKALAMA, NAKİL VE TEDAVİ HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Hayvan Sağlığı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "11.06.2026 11:00",
+     "ikn": "2026/853478"
+    },
+    {
+     "doc_id": "4984",
+     "title": "Kedi ve Köpek Maması Alımı",
+     "institution": "İzmir Büyükşehir Belediyesi Hayvan Sağlığı Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "28.03.2025 14:30",
+     "ikn": "2025/285455"
+    }
+   ],
+   "cited": [
+    "6318"
+   ],
+   "seconds": 13.7,
+   "correct": 0,
+   "supported": 1
+  },
+  {
+   "qid": "r17",
+   "type": "unanswerable",
+   "question": "Işık robotu alımı ihalesini hangi firma kazandı?",
+   "expected": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "doc_ids": [],
+   "answer": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "sources": [
+    {
+     "doc_id": "6134",
+     "title": "IŞIK ROBOTU LED PROFİL SPOT VE EKİPMANLARI (MONTAJLI) ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Ahmed Adnan Saygun Sanat Merkezi Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "21.11.2025 11:00",
+     "ikn": "2025/1808257"
+    },
+    {
+     "doc_id": "3176",
+     "title": "SES VE IŞIK, TRUSS, JENERATÖR, PODYUM (SAHNE), SCAFF PODYUM, GÜVENLİK BARİYERİ, MOJO BARİYER, DANCE FLOOR, CANLI YAYIN SİSTEMİ SAĞLANMASI VE KURULUMU HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "18.07.2022 11:00",
+     "ikn": "2022/689481"
+    },
+    {
+     "doc_id": "3646",
+     "title": "2024 YILI İÇİN SES VE IŞIK, TRUSS, JENERATÖR, PODYUM (SAHNE), SCAFF PODYUM, GÜVENLİK BARİYERİ, MOJO BARİYER, DANCE FLOOR, CANLI YAYIN SİSTEMİ SAĞLANMASI VE KURULUM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "26.02.2024 10:00",
+     "ikn": "2024/80145"
+    },
+    {
+     "doc_id": "3420",
+     "title": "SES VE IŞIK, TRUSS, JENERATÖR, PODYUM(SAHNE), SCAFF PODYUM, GÜVENLİK BARİYERİ, MOJO BARİYER, DANCE FLOOR, CANLI YAYIN SİSTEMİ SAĞLANMASI VE KURULUMU HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "13.04.2023 10:00",
+     "ikn": "2023/243087"
+    },
+    {
+     "doc_id": "1636",
+     "title": "2021 YILI İÇİN SES VE IŞIK, TRUSS, JENERATÖR, PODYUM (SAHNE), SCAFF PODYUM, GÜVENLİK BARİYER, MOJO BARİYER, DANCE FLOOR, CANLI YAYIN SİSTEMİ SAĞLANMASI VE KURULUM HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Etkinlik ve Organizasyon Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "25.02.2021 14:30",
+     "ikn": "2021/27134"
+    }
+   ],
+   "cited": [],
+   "seconds": 17.3,
+   "correct": 2,
+   "supported": null
+  },
+  {
+   "qid": "r18",
+   "type": "unanswerable",
+   "question": "Kültürpark sergi hollerinin doğalgaza dönüşüm işinin sözleşme bedeli ne kadar?",
+   "expected": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "doc_ids": [],
+   "answer": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "sources": [
+    {
+     "doc_id": "1849",
+     "title": "KÜLTÜRPARK SERGİ HOLLERİ KAZAN DAİRESİ DOĞALGAZA DÖNÜŞÜM",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "23.08.2021 10:00",
+     "ikn": "2021/444239"
+    },
+    {
+     "doc_id": "6369",
+     "title": "KÜLTÜRPARK 2 VE 4 NO'LU HOLLERİN ÇATI SU YALITIMININ YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "29.12.2025 10:30",
+     "ikn": "2025/2175369"
+    },
+    {
+     "doc_id": "2935",
+     "title": "KÜLTÜRPARK 4 NOLU HOL OFİS, MECLİS VE ARŞİV DÜZENLEMESİ YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "10.11.2021 10:00",
+     "ikn": "2021/647388"
+    },
+    {
+     "doc_id": "1693",
+     "title": "KÜLTÜRPARK 3 VE 4 NOLU HOLDE TADİLAT YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "03.05.2021 10:00",
+     "ikn": "2021/204301"
+    },
+    {
+     "doc_id": "1562",
+     "title": "İBB BUCA TOROS İTFAİYE EĞİTİM KAMPÜSÜ İTFAİYE BİNASI KAZAN DAİRESİ DOĞALGAZA DÖNÜŞÜM VE KALORİFER TESİSATI YAPTIRILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "29.09.2020 10:00",
+     "ikn": "2020/466253"
+    }
+   ],
+   "cited": [],
+   "seconds": 13.5,
+   "correct": 2,
+   "supported": null
+  },
+  {
+   "qid": "r19",
+   "type": "unanswerable",
+   "question": "Teleferik yapımı ihalesi hangi tarihte yapıldı?",
+   "expected": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "doc_ids": [],
+   "answer": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "sources": [
+    {
+     "doc_id": "209",
+     "title": "25.01.2019 TARİHİNE KADAR KAMULAŞTIRILMASI TAMAMLANMIŞ BİNALARIN YIKILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Tesisler Bakım Onarım Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "16.09.2019 10:00",
+     "ikn": "2019/386007"
+    },
+    {
+     "doc_id": "1698",
+     "title": "2021/196225",
+     "institution": "İzmir Büyükşehir Belediyesi Trafik Hizmetleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "04.05.2021 11:00",
+     "ikn": "2021/196225"
+    },
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    },
+    {
+     "doc_id": "3460",
+     "title": "DİKİLİ KATI ATIK TRANSFER İSTASYONU YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "27.04.2023 16:00",
+     "ikn": "2023/321827"
+    },
+    {
+     "doc_id": "1844",
+     "title": "SELÇUK İLÇE GARAJI İKMAL İNŞAATI YAPILMASI",
+     "institution": "İzmir Büyükşehir Belediyesi Üst Yapı Yapım İhaleleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "19.08.2021 14:30",
+     "ikn": "2021/370253"
+    }
+   ],
+   "cited": [],
+   "seconds": 13.8,
+   "correct": 2,
+   "supported": null
+  },
+  {
+   "qid": "r20",
+   "type": "unanswerable",
+   "question": "Kar küreme aracı alımı ihalesinin kayıt numarası nedir?",
+   "expected": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "doc_ids": [],
+   "answer": "Bu bilgi bulunan ihalelerde yer almıyor.",
+   "sources": [
+    {
+     "doc_id": "3296",
+     "title": "2022/1160169 İhale Kayıt Numarası ile 08.12.2022 tarihinde ihalesi yapılan Makine İşletme Şube Müdürlüğüne “2023 Yılı İçin İş Makineleri ve Kara Taşıtları Kiralanması Hizmeti Alımı”",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "08.12.2022 10:00",
+     "ikn": "2022/1160169"
+    },
+    {
+     "doc_id": "6004",
+     "title": "ARAÇ YIKAMA MAKİNESİ VE KÖPÜK PÜSKÜRTME MAKİNESİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Atık Yönetim Tesisleri Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "14.05.2025 10:00",
+     "ikn": "2025/586036"
+    },
+    {
+     "doc_id": "6244",
+     "title": "ÇEKİCİ (YARI RÖMORK VE LOWBED İLE BERABER), KAMYON VE KURTARICI ARAÇLARIN TAMİR, BAKIM, ONARIM İLE YEDEK PARÇA DEĞİŞİM HİZMETİ ALIMI - 2026/605062",
+     "institution": "İzmir Büyükşehir Belediyesi Otomotiv Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "09.04.2026 11:00",
+     "ikn": "2026/605062"
+    },
+    {
+     "doc_id": "6506",
+     "title": "KARO MALZEMELERİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Yol İşleri Şantiye Şube Müdürlüğü",
+     "procedure": "Açık",
+     "tender_date": "12.11.2026 14:30",
+     "ikn": "2026/1977354"
+    },
+    {
+     "doc_id": "3902",
+     "title": "İŞ MAKİNELERİ VE KARA TAŞITLARI KİRALANMASI HİZMETİ ALIMI",
+     "institution": "İzmir Büyükşehir Belediyesi Makine İşletme Şube Müdürlüğü",
+     "procedure": "Pazarlık",
+     "tender_date": "02.01.2025 12:00",
+     "ikn": "2024/1886861"
+    }
+   ],
+   "cited": [],
+   "seconds": 11.9,
+   "correct": 2,
+   "supported": null
+  }
+ ]
+}
