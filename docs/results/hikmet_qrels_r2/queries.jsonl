@@ -1,0 +1,60 @@
+{"qid": "q01", "query": "yangın hortumu", "type": "lexical"}
+{"qid": "q02", "query": "yemeklik ayçiçek yağı", "type": "lexical"}
+{"qid": "q03", "query": "zirai ilaç alımı", "type": "lexical"}
+{"qid": "q04", "query": "yazıcı toneri", "type": "lexical"}
+{"qid": "q05", "query": "telsiz sistemi bakım onarımı", "type": "lexical"}
+{"qid": "q06", "query": "medikal oksijen dolumu", "type": "lexical"}
+{"qid": "q07", "query": "fiber optik kablo", "type": "lexical"}
+{"qid": "q08", "query": "mazot ve benzin alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "3585"}
+{"qid": "q09", "query": "bilgisayar virüs koruma programı lisansı", "type": "semantic", "subtype": "synonym", "target_doc_id": "3466"}
+{"qid": "q10", "query": "itfaiyeciler için alev almaz elbise", "type": "semantic", "subtype": "synonym", "target_doc_id": "3437"}
+{"qid": "q11", "query": "sokak lambası direği", "type": "semantic", "subtype": "synonym", "target_doc_id": "36"}
+{"qid": "q12", "query": "seyyar kitaplık otobüsü", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "1360"}
+{"qid": "q13", "query": "sokaktaki patili dostlar için yiyecek", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "1656"}
+{"qid": "q14", "query": "karanlıkta ısıya duyarlı görüntüleme cihazı", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3567"}
+{"qid": "q15", "query": "Buca ilçesinde park yenileme işi", "type": "constrained"}
+{"qid": "q16", "query": "Bergama'da sulama göleti yapımı", "type": "constrained"}
+{"qid": "q17", "query": "Eşrefpaşa Hastanesi için tıbbi cihaz", "type": "constrained"}
+{"qid": "q18", "query": "Aşevleri için kuru bakliyat", "type": "constrained"}
+{"qid": "q19", "query": "huzurevi için temizlik malzemesi", "type": "constrained"}
+{"qid": "q20", "query": "pazarlık usulüyle konser organizasyonu", "type": "constrained"}
+{"qid": "q21", "query": "video duvar ekranı alımı", "type": "lexical"}
+{"qid": "q22", "query": "endüstriyel mutfak ekipmanları", "type": "lexical"}
+{"qid": "q23", "query": "kayrak taşı alımı", "type": "lexical"}
+{"qid": "q24", "query": "hidrolik mantar bariyerlerin bakımı", "type": "lexical"}
+{"qid": "q25", "query": "kırmızı ve beyaz et alımı", "type": "lexical"}
+{"qid": "q26", "query": "sahne sistemleri bakım onarım hizmeti", "type": "lexical"}
+{"qid": "q27", "query": "açık alan egzersiz aletleri alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "3848"}
+{"qid": "q28", "query": "çocuk bezi alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "3947"}
+{"qid": "q29", "query": "kesintisiz güç kaynağı batarya alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "1547"}
+{"qid": "q30", "query": "cenazeler için sentetik sanduka", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "1880"}
+{"qid": "q31", "query": "gezici hela kiralama", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3609"}
+{"qid": "q32", "query": "binaların üstünü örten yalıtımlı levhalar", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "6518"}
+{"qid": "q33", "query": "yürüme güçlüğü çeken bireyler için hareket desteği sağlayan araç", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "6320"}
+{"qid": "q34", "query": "İzmir Ulaşım Merkezi için mobil uygulama güncellemesi", "type": "constrained"}
+{"qid": "q35", "query": "Mezbaha Şube Müdürlüğü için modüler kesim ünitesi alımı", "type": "constrained"}
+{"qid": "q36", "query": "Meslek Fabrikası için kahve hazırlama kursu malzemeleri", "type": "constrained"}
+{"qid": "q37", "query": "Doğal Yaşam Parkı için montajlı kereste alımı", "type": "constrained"}
+{"qid": "q38", "query": "Kültür ve Sanat Müdürlüğü için silindir pano tesisatı onarımı", "type": "constrained"}
+{"qid": "q39", "query": "Zabıta Müdürlüğü için spor kıyafeti alımı", "type": "constrained"}
+{"qid": "q40", "query": "Atık Yönetim Tesisleri için iş makinesi kiralama hizmeti", "type": "constrained"}
+{"qid": "q41", "query": "mezar tahtası", "type": "lexical"}
+{"qid": "q42", "query": "trafik işaret levhası", "type": "lexical"}
+{"qid": "q43", "query": "araçlar için zorunlu trafik sigortası", "type": "lexical"}
+{"qid": "q44", "query": "dalış ekipmanı", "type": "lexical"}
+{"qid": "q45", "query": "suni çim halı", "type": "lexical"}
+{"qid": "q46", "query": "led aydınlatma armatürü", "type": "lexical"}
+{"qid": "q47", "query": "çiçek ve süsleme organizasyonu", "type": "lexical"}
+{"qid": "q48", "query": "kurumsal mail sistemi", "type": "semantic", "subtype": "synonym", "target_doc_id": "3181"}
+{"qid": "q49", "query": "yazlık ve kışlık giysi alımı", "type": "semantic", "subtype": "synonym", "target_doc_id": "6377"}
+{"qid": "q50", "query": "firewall lisans yenileme", "type": "semantic", "subtype": "synonym", "target_doc_id": "3322"}
+{"qid": "q51", "query": "su baskınına karşı koruma", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3874"}
+{"qid": "q52", "query": "oftalmoloji cihazı", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3127"}
+{"qid": "q53", "query": "kordonda bedava wifi", "type": "semantic", "subtype": "no_overlap", "target_doc_id": "3015"}
+{"qid": "q54", "query": "Tire ilçesindeki mezarlıklara tel çit yapımı", "type": "constrained"}
+{"qid": "q55", "query": "Çiğli'de taşıt köprüsü yapımı", "type": "constrained"}
+{"qid": "q56", "query": "Şehir Tiyatroları için dekor ve kostüm alımı", "type": "constrained"}
+{"qid": "q57", "query": "hastane için sebze ve meyve alımı", "type": "constrained"}
+{"qid": "q58", "query": "itfaiye için yemek hizmeti", "type": "constrained"}
+{"qid": "q59", "query": "pazarlık usulüyle tuvalet alımı", "type": "constrained"}
+{"qid": "q60", "query": "pazarlık usulüyle festival organizasyonu", "type": "constrained"}
