@@ -1,0 +1,203 @@
+{
+  "dataset_hashes": {
+    "docs": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+    "chunks": "18c1f9e992fd98d0fbc33154b01d1f1394792414bf6d5619c128e20e76471349",
+    "queries": "d05cb014d43120200d16004236d6cc086be70470e8837a3afd0afe76f7782045",
+    "bm25_index": "3dc4eefb0674ac26d8f23c531f393a5d3afa1ee74fda06b8e8a719df549eb5af",
+    "dense_index": "a73ce0a995d22a2f470b638cc65e3bef539867d5b1c064a5125802e41a644a51",
+    "dataset_manifest": "3bc1b25f31ecb5c932383041c340d3658544d4e7118d285d4e28d6ac725e175a",
+    "qrels": "7973157ac11d807512aa849b938c2df453ff660a6a8c9ddaad535b172c6522e8"
+  },
+  "dataset_decision": {
+    "dataset_id": "izmir-final-20261227-r1",
+    "purpose": "final",
+    "decision_status": "confirmed",
+    "source_description": "İzmir Büyükşehir Belediyesi — Sonuçlanan İhale Bilgileri / https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri (27 Aralık 2026'da indirildi)",
+    "permission_basis": "İzmir Büyükşehir Belediyesi Açık Veri Lisansı, CC BY 4.0. Nihai korpus kararı, bu dosyayı ekleyen PR'ın ekip onayıyla birleştirilmesiyle geçerli olur.",
+    "docs_sha256": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+    "chunks_sha256": "18c1f9e992fd98d0fbc33154b01d1f1394792414bf6d5619c128e20e76471349",
+    "corpus_sha256": "882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4",
+    "raw_sha256": "de2a2a8676751b082a5ff8431d17af0ea626de8adf7e7b62e4bba0ee8ca54186",
+    "doc_count": 2262,
+    "chunk_count": 2262
+  },
+  "corpus_sha256": "882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4",
+  "document_count": 2262,
+  "chunk_count": 2262,
+  "e5_model": "intfloat/multilingual-e5-base",
+  "e5_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "variants": [
+    {
+      "name": "bm25",
+      "family": "main",
+      "mode": "bm25",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "dense",
+      "family": "main",
+      "mode": "dense",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "hybrid",
+      "family": "main",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "hybrid_rerank",
+      "family": "main",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_10",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 10,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_30",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 30,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_60",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_100",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 100,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_10",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 10,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_20",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 20,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_30",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_50",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 50,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "reranker_model_1",
+      "family": "reranker_model",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "reranker_model_2",
+      "family": "reranker_model",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825"
+    }
+  ],
+  "identical_ablation_configs": "reused; source_variant identifies original run",
+  "candidate_depth_chunks": 200,
+  "precision_recall_k": 10,
+  "mrr_cutoff": 10,
+  "repeats_per_query": 1,
+  "warmup": "first query once per variant",
+  "latency_definition": "median of wall-clock total_ms repeats, model/index loading excluded",
+  "unjudged_policy": "no unjudged at cutoff after supplemental same-digest LLM judgments; original rankings and timings retained",
+  "significance": "paired two-sided Wilcoxon, six main-mode NDCG@10 comparisons, Holm correction",
+  "device_requested": "cpu",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "processor": "",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "faiss-cpu": "1.16.1",
+    "torch": "2.16.0+cpu",
+    "sentence-transformers": "6.3.0"
+  },
+  "unpinned_model_revision": false,
+  "ranking_measurement": "same measured rankings and latency for both thresholds",
+  "supplemental_judgments": {
+    "original_qrels_sha256": "849728a56fab02926de703ffb3d31201cc362dd351900b6a8626d819055a2ec9",
+    "original_pool_sha256": "5d70f85eeeab6f06105f3a7ab86c94ac9cfa00a58456a4bb1722c7fe42588315",
+    "new_qrels_sha256": "7973157ac11d807512aa849b938c2df453ff660a6a8c9ddaad535b172c6522e8",
+    "new_pool_sha256": "77b4841d35e507626de366079acabbecd7803bc572082842696182901b3346fe",
+    "missing_pairs": [
+      [
+        "q34",
+        "137"
+      ],
+      [
+        "q52",
+        "1541"
+      ]
+    ],
+    "judge_model": "gemma3:12b",
+    "judge_digest": "b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3",
+    "prompt_sha256": "250f5102a6fbf56a55746bad734f3deb9dea106d1f26ecf8f876f13863b7c23c",
+    "runner": "Ollama v0.40.26, Linux CPU; temperature=0, seed=0, num_ctx=4096, use_mmap=true, num_batch=128, CPU repack enabled, 8 threads; vision projector omitted from text-only runtime via documented wrapper; memory settings/runtime/hardware differ from original; same model digest and scoring prompt",
+    "original_labels_unchanged": true,
+    "retrieval_reused": true
+  },
+  "checkpoint_recovery": "retrieval completed for all 11 distinct configurations before strict qrels gate reported two missing pairs; metrics recalculated at both thresholds from the saved genuine rankings and latency, without rerunning or changing retrieval",
+  "binary_relevance_threshold": 2
+}
