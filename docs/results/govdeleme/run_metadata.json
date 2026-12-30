@@ -1,0 +1,90 @@
+{
+  "dataset_hashes": {
+    "docs": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+    "chunks": "18c1f9e992fd98d0fbc33154b01d1f1394792414bf6d5619c128e20e76471349",
+    "dataset_manifest": "3bc1b25f31ecb5c932383041c340d3658544d4e7118d285d4e28d6ac725e175a",
+    "queries": "d05cb014d43120200d16004236d6cc086be70470e8837a3afd0afe76f7782045",
+    "qrels": "849728a56fab02926de703ffb3d31201cc362dd351900b6a8626d819055a2ec9",
+    "dense_index": "a73ce0a995d22a2f470b638cc65e3bef539867d5b1c064a5125802e41a644a51",
+    "bm25_index": {
+      "none": "11946bb19af5c90e9d007e6b758acb5e555f6008ee872ad3a642f853183f9127",
+      "snowball": "3dc4eefb0674ac26d8f23c531f393a5d3afa1ee74fda06b8e8a719df549eb5af",
+      "prefix5": "cad92bbc82deed7ac9508cedba1a15ae6032e6d1862b56fe30b8c5f8ac393a3f"
+    }
+  },
+  "corpus_sha256": "882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4",
+  "e5_model": "intfloat/multilingual-e5-base",
+  "e5_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "variants": [
+    {
+      "name": "bm25_none",
+      "family": "stem",
+      "mode": "bm25",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "",
+      "reranker_revision": null
+    },
+    {
+      "name": "hybrid_none",
+      "family": "stem",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "",
+      "reranker_revision": null
+    },
+    {
+      "name": "bm25_snowball",
+      "family": "stem",
+      "mode": "bm25",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "",
+      "reranker_revision": null
+    },
+    {
+      "name": "hybrid_snowball",
+      "family": "stem",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "",
+      "reranker_revision": null
+    },
+    {
+      "name": "bm25_prefix5",
+      "family": "stem",
+      "mode": "bm25",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "",
+      "reranker_revision": null
+    },
+    {
+      "name": "hybrid_prefix5",
+      "family": "stem",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "",
+      "reranker_revision": null
+    }
+  ],
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "candidate_depth_chunks": 200,
+  "precision_recall_k": 10,
+  "thresholds": [
+    1,
+    2
+  ],
+  "device_requested": "cpu",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "faiss-cpu": "1.16.1",
+    "torch": "2.16.0",
+    "sentence-transformers": "6.3.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+ "qrels_sha256": "849728a56fab02926de703ffb3d31201cc362dd351900b6a8626d819055a2ec9",
+ "pool_sha256": "5d70f85eeeab6f06105f3a7ab86c94ac9cfa00a58456a4bb1722c7fe42588315",
+ "judge_model": "gemma3:12b",
+ "judge_digest": "b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3",
+ "prompt_sha256": "250f5102a6fbf56a55746bad734f3deb9dea106d1f26ecf8f876f13863b7c23c"
+}
