@@ -367,7 +367,15 @@ Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırad
 
 <!-- SONUC:HAVUZ -->
 
-[Etiketlemeden sonra: havuzdaki çift sayısı ve puanların dağılımı.]
+Havuzda 2.443 çift oluştu; bir sorguya en az 26, en çok 68, ortalama 41 ihale düştü.
+
+| Modelin puanı | Çift | Pay |
+|---:|---:|---:|
+| 2 | 366 | %15 |
+| 1 | 661 | %27 |
+| 0 | 1.416 | %58 |
+
+Ortak kelimesiz 10 sorgunun 9'unda, sorgu yazılırken düşünülen hedef ihale havuza hiç girmedi: 18 ayarın hiçbiri onu havuza alınan üst sıralarda getirmedi. Eş anlamlı 10 sorgunun hedeflerinin hepsi havuzdadır. Bunun indeks hatası olmadığı ayrıca denetlendi: tek başına anlamsal arama bu 9 hedefi 46. ile 1.176. sıralar arasına koyuyor. Aynı konudaki başka ihaleler bulunmuş olabilir (örneğin "oftalmoloji cihazı" aramasında başka bir göz muayene üniti ihalesi), ama 9 hedefin kendisi puansız kaldığı için ölçülere yansımaz. Bu yüzden ortak kelimesiz sorgulardaki NDCG ve duyarlılık değerleri olduğundan yüksek çıkabilir ve asıl hedefin bulunduğu biçiminde yorumlanmamalıdır. Havuz, sonuçlar görüldükten sonra değiştirilmedi. Ayrıca 3 sorguda (q12, q13, q30) havuzdaki hiçbir ihale 2 almadı; dar eşikte bu sorguların kesinlik, duyarlılık ve MRR değeri 0 sayılır.
 
 <!-- /SONUC:HAVUZ -->
 
@@ -640,7 +648,16 @@ Bölüm 4.1.1'deki üç seçenek aynı 60 sorgu ve aynı ilgililik puanlarıyla,
 
 <!-- SONUC:GOVDE_TABLO -->
 
-[Deneyden sonra: üç seçeneğin sonuçları.]
+| Arama | Gövdeleme | NDCG@10 | Kesinlik@10 | Duyarlılık@10 | MRR@10 |
+|---|---|---:|---:|---:|---:|
+| BM25 | `none` | 0,690 | 0,588 | 0,381 | 0,872 |
+| BM25 | `snowball` | 0,737 | 0,628 | 0,413 | 0,902 |
+| BM25 | `prefix5` | 0,763 | 0,667 | 0,430 | 0,897 |
+| Hibrit | `none` | 0,720 | 0,642 | 0,412 | 0,894 |
+| Hibrit | `snowball` | 0,744 | 0,652 | 0,427 | 0,919 |
+| Hibrit | `prefix5` | 0,739 | 0,650 | 0,423 | 0,895 |
+
+Kesinlik ve duyarlılık da geniş eşikle verilmiştir. Dar eşiğin değerleri `docs/results/govdeleme/summary.csv` dosyasındadır.
 
 <!-- /SONUC:GOVDE_TABLO -->
 
@@ -648,13 +665,26 @@ Bölüm 4.1.1'deki üç seçenek aynı 60 sorgu ve aynı ilgililik puanlarıyla,
 
 <!-- SONUC:GOVDE_TEST -->
 
-[Deneyden sonra: altı ikili karşılaştırma.]
+| Arama | Karşılaştırma (A → B) | Ortalama fark (B − A) | B daha iyi / kötü / aynı | Düzeltilmiş p |
+|---|---|---:|---:|---:|
+| BM25 | `none` → `snowball` | +0,047 | 22 / 15 / 23 | 0,141 |
+| BM25 | `none` → `prefix5` | +0,074 | 27 / 13 / 20 | 0,013 |
+| BM25 | `snowball` → `prefix5` | +0,026 | 25 / 11 / 24 | 0,123 |
+| Hibrit | `none` → `snowball` | +0,024 | 20 / 14 / 26 | 0,460 |
+| Hibrit | `none` → `prefix5` | +0,019 | 23 / 20 / 17 | 0,796 |
+| Hibrit | `snowball` → `prefix5` | −0,005 | 18 / 21 / 21 | 0,812 |
 
 <!-- /SONUC:GOVDE_TEST -->
 
 <!-- SONUC:GOVDE_YORUM -->
 
-[Deneyden sonra: farkların yorumu.]
+Tek başına BM25'te `prefix5`, gövdeleme yapılmamasından daha iyi sonuç verdi: NDCG@10 0,690'dan 0,763'e çıktı (fark 0,074, düzeltilmiş p = 0,013). Diğer beş karşılaştırmada 60 sorguyla fark gösterilemedi. `prefix5` ortalamada `snowball`'dan da yüksektir, ancak bu fark da gösterilemedi (p = 0,123).
+
+Hibrit aramada üç seçenek birbirine yakındır ve hiçbir ikili arasında fark gösterilemedi. Gövdelemenin ortalamaya katkısı BM25'tekinden küçüktür. Bunun olası nedeni, BM25'in ek farkı yüzünden kaçırdığı ihalelerin bir kısmını anlamsal aramanın zaten bulmasıdır.
+
+Farkın kaynağı "yazıcı toneri" (q04) sorgusunda açıkça görülür. Gövdeleme yapılmayınca "toneri", ihalelerdeki "TONER" kelimesiyle eşleşmez ve ilk 10'a hiçbir toner ihalesi girmez (NDCG@10 0,298). `snowball` "toner" kelimesini eşleştirir ama "yazıcı"yı "yazıç" yaptığı için "YAZICILAR İÇİN TONER ALIMI" başlığını tam yakalayamaz (0,628). `prefix5` iki kelimeyi de eşleştirir (0,957).
+
+Sistemde deneyden önce seçilen `snowball` kullanılmaya devam edildi ve ana deney de onunla yapıldı. `prefix5`'in ona üstünlüğü gösterilemedi; ayrıca aynı 60 sorguya bakarak ayar değiştirmek sonuçları olduğundan iyi gösterebilirdi.
 
 <!-- /SONUC:GOVDE_YORUM -->
 
@@ -773,7 +803,7 @@ Yorumlar sonuçlara göre seçilmesin diye aşağıdaki kurallar arama deneyleri
 | S1 | <!-- SONUC:S1 -->[Deneyden sonra]<!-- /SONUC:S1 --> |
 | S2 | <!-- SONUC:S2 -->[Deneyden sonra]<!-- /SONUC:S2 --> |
 | S3 | <!-- SONUC:S3 -->[Deneyden sonra]<!-- /SONUC:S3 --> |
-| S4 | <!-- SONUC:S4 -->[Deneyden sonra]<!-- /SONUC:S4 --> |
+| S4 | <!-- SONUC:S4 -->BM25'te evet: `prefix5`, gövdelemesiz aramaya göre NDCG@10'u 0,690'dan 0,763'e çıkardı (düzeltilmiş p = 0,013). `snowball` ile diğer seçenekler arasında ve hibrit aramada 60 sorguyla fark gösterilemedi.<!-- /SONUC:S4 --> |
 | S5 | 20 sorunun 19'u tam doğru cevaplandı (%95 güven aralığı %76–%99). Kaynak gösteren 16 cevabın hepsinde numara, bilginin yazdığı ihaleyi gösteriyor. |
 | S6 | <!-- SONUC:S6 -->[Puanlamadan sonra]<!-- /SONUC:S6 --> |
 
