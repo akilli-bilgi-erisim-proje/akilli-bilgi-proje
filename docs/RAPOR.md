@@ -12,7 +12,7 @@
 
 ## Özet
 
-Bu çalışmada, İzmir Büyükşehir Belediyesi'nin 2.262 ihalesinde arama yapan ve ihalelerle ilgili soruları kaynak göstererek cevaplayan bir sistem geliştirildi. Sistem dört arama yöntemi sunar: kelime eşleşmesine dayanan BM25, E5 modeliyle anlamsal arama, ikisini RRF ile birleştiren hibrit arama ve hibrit sonucun cross-encoder ile yeniden sıralanması. 60 sorguda en yüksek ortalama NDCG@10 değerini hibrit + rerank aldı (0,815); onu hibrit arama (0,744), BM25 (0,736) ve anlamsal arama (0,678) izledi. Hibrit arama anlamsal aramadan (fark +0,066; p = 0,011) daha iyi sıraladı. 60 sorguyla hibrit aramanın BM25'ten (fark +0,008; p = 0,534) farklı sıraladığı gösterilemedi. Yeniden sıralama hibrit aramadan (fark +0,071; p = 0,003) daha iyi sıraladı. Soru-cevap bölümünde dil modeli yalnızca bulunan ihalelere dayanır; 20 soruluk deneyde 19 soru tam doğru cevaplandı (%95 güven aralığı %76–%99). Yöntemlerin karşılaştırıldığı ilgililik puanlarını bir dil modeli verdi. 99 çiftte bu puanların üç kişinin ortak puanıyla uyumu orta düzeyde çıktı (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77); bu kişilerden biri yapay zekâ değerlendirmesini önceden görmüştü.
+Bu çalışmada, İzmir Büyükşehir Belediyesi'nin 2.262 ihalesinde arama yapan ve ihalelerle ilgili soruları kaynak göstererek cevaplayan bir sistem geliştirildi. Sistem dört arama yöntemi sunar: kelime eşleşmesine dayanan BM25, E5 modeliyle anlamsal arama, ikisini RRF ile birleştiren hibrit arama ve hibrit sonucun cross-encoder ile yeniden sıralanması. 60 sorguda en yüksek ortalama NDCG@10 değerini hibrit + rerank aldı (0,815); onu hibrit arama (0,744), BM25 (0,736) ve anlamsal arama (0,678) izledi. Hibrit arama anlamsal aramadan (fark +0,066; p = 0,011) daha iyi sıraladı. 60 sorguyla hibrit aramanın BM25'ten (fark +0,008; p = 0,534) farklı sıraladığı gösterilemedi. Yeniden sıralama hibrit aramadan (fark +0,071; p = 0,003) daha iyi sıraladı. Soru-cevap bölümünde dil modeli yalnızca bulunan ihalelere dayanır; 20 soruluk deneyde 19 soru tam doğru cevaplandı (%95 güven aralığı %76–%99). Yöntemlerin karşılaştırıldığı ilgililik puanlarını bir dil modeli verdi. 99 çiftte bu puanların üç kişinin ortak puanıyla uyumu orta düzeyde çıktı (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77); bu kişilerden biri ChatGPT'nin değerlendirmesini önceden görmüştü.
 
 **Anahtar kelimeler:** ihale arama, hibrit arama, BM25, anlamsal arama, RRF, yeniden sıralama, erişimle desteklenen üretim (RAG), Türkçe bilgi erişimi
 
@@ -394,7 +394,7 @@ Modele yönerge, sorgu ve ihalenin başlığı, birimi, türü, usulü ve tarihi
 
 Üç grup üyesi aynı 99 çifti puanladı. Çiftler, modelin 0, 1 ve 2 verdiği çiftlerden 33'er tane olacak biçimde rastgele seçildi. Puanlama dosyasında modelin puanı yer almadı ve her üye çiftleri farklı sırada gördü.
 
-Enes ve Efe modelin puanlarını görmeden puanladı. Hikmet ise daha önce bu çiftler için yapılmış bir yapay zekâ değerlendirmesini görmüştü; 99 çifti sonra terminalde baştan puanladı. Bu yüzden onun puanları kör sayılmaz. Bunun sonuçlara etkisi Bölüm 6.3'te ayrıca hesaplandı.
+Enes ve Efe modelin puanlarını görmeden puanladı. Hikmet ise daha önce bu çiftler için yapılmış bir yapay zekâ değerlendirmesini görmüştü. Bu değerlendirme `gemma3:12b`'nin değil, ChatGPT'nindi. Hikmet 99 çifti sonra terminalde baştan puanladı; üç çiftte (sorgu/ihale numarası q02/6234, q22/6400 ve q35/299) ölçütleri netleştirmek için ChatGPT'ye danıştı, nihai puanları kendisi girdi. Bu yüzden onun puanları kör sayılmaz. Bunun sonuçlara etkisi Bölüm 6.3'te ayrıca hesaplandı.
 
 Uyumun nasıl hesaplandığı, sonuçları ve yorumu Bölüm 6.3'tedir.
 
@@ -438,7 +438,7 @@ Arama deneylerindeki bütün ölçümler, `gemma3:12b` modelinin verdiği ilgili
 
 **Ortak insan puanı.** Puanları veren dil modeli (LLM), üç üyenin puanlarının ortancasıyla karşılaştırılır. En az iki üye aynı puanı verdiyse ortanca o puandır, üçü de farklı puan verdiyse 1'dir.
 
-**Kör olmayan puanlar.** Hikmet bir yapay zekâ değerlendirmesini önceden gördüğü için onun puanları LLM'inkilere olduğundan yakın çıkabilir. Bu nedenle Tablo 12'deki sorular iki kez cevaplanır: önce planlandığı gibi üç üyeyle, sonra yalnızca Enes ve Efe'nin puanlarıyla. İki kişinin ortancası alınamadığı için ikinci hesapta bu iki üyenin oranlarının ortalaması kullanılır. Cevaplar ayrılırsa ikinci hesap esas alınır. Bu kural, uyum hesaplanmadan önce kondu.
+**Kör olmayan puanlar.** Hikmet, ChatGPT'nin değerlendirmesini önceden gördü (Bölüm 6.1.4). İki dil modeli benzer kararlar verebileceği için onun puanları LLM'inkilere olduğundan yakın çıkabilir. Bu nedenle Tablo 12'deki sorular iki kez cevaplanır: önce planlandığı gibi üç üyeyle, sonra yalnızca Enes ve Efe'nin puanlarıyla. İki kişinin ortancası alınamadığı için ikinci hesapta bu iki üyenin oranlarının ortalaması kullanılır. Cevaplar ayrılırsa ikinci hesap esas alınır. Bu kural, uyum hesaplanmadan önce kondu.
 
 **Ölçüler.** Aynı puan oranı, Cohen'in kappa katsayısı [23] ve karesel ağırlıklı kappa [24] hesaplanır. Ana ölçü ağırlıklı kappa'dır, çünkü puanlar sıralıdır: ilgisiz bir ihaleye 2 vermek, 1 vermekten daha büyük bir hatadır. Bu ölçü 0 ile 2 arasındaki ayrılığı, 0 ile 1 arasındakinden dört kat ağır sayar. Üyelerin kendi aralarındaki uyumu da verilir, çünkü insanların anlaşamadığı yerde LLM'den tam uyum beklenemez.
 
@@ -814,7 +814,7 @@ Birleştirmede benzer bir kayıp, soru-cevap deneyindeki tek yanlış cevapta da
 
 | Sınır | Sonucu nasıl etkileyebilir? | Alınan önlem |
 |---|---|---|
-| İlgililik puanlarını LLM verir | Model insanlardan daha katı puanladı; bu, BM25'i olduğundan biraz kötü göstermiş olabilir | 99 çifti üç kişi puanladı; biri yapay zekâ değerlendirmesini önceden gördüğü için uyum onsuz da hesaplandı; ikili ölçüler iki eşikle verildi (6.1, 6.3) |
+| İlgililik puanlarını LLM verir | Model insanlardan daha katı puanladı; bu, BM25'i olduğundan biraz kötü göstermiş olabilir | 99 çifti üç kişi puanladı; biri ChatGPT'nin değerlendirmesini önceden gördüğü için uyum onsuz da hesaplandı; ikili ölçüler iki eşikle verildi (6.1, 6.3) |
 | Yalnızca havuzdaki ihaleler puanlanır | Hiçbir yöntemin bulamadığı ilgili ihaleler bilinmez, NDCG ve duyarlılık olduğundan yüksek çıkabilir; ortak kelimesiz 10 sorgunun 9'unda hedef ihale havuzda yoktur | Havuz 18 arama ayarından kurulur; ölçülen sonuçlarda puansız ihale kalırsa kod sonuç yazmaz; hedefin bulunup bulunmadığı ayrıca sayılır (6.1, 6.2, 7.1) |
 | 60 sorgu var, iki alt grupta 10'ar sorgu | Küçük farklar gösterilemeyebilir, alt gruplardaki farklar rastlantı olabilir | Yöntemler aynı sorgularda eşleştirilmiş testle karşılaştırılır; alt gruplar yalnızca eğilim olarak yorumlanır (6.2) |
 | Sorguları ekip üyeleri ve yapay zekâ aracı hazırladı | Gerçek kullanıcıların aramalarını temsil etmeyebilir | Sorguların arama sonuçlarına bakılmadan yazılması kararlaştırıldı, sorgular puanlamadan önce donduruldu (6.1) |
@@ -832,7 +832,7 @@ Sıralamanın kalitesi önemliyse hibrit + rerank önerilir; karşılığında h
 
 Soru-cevap bölümü 20 soruluk deneyde 19 soruyu tam doğru cevapladı ve bilgi veride yokken uydurma yapmadı.
 
-Arama yöntemlerinin karşılaştırması, bir dil modelinin verdiği ilgililik puanlarına dayanır. 99 çiftte modelin üç kişinin ortak puanıyla uyumu orta düzeyde çıktı (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77). Modelin 2 puanı güvenilirdir, ama model insanlardan daha katıdır: 0 verdiği 33 çiftin 11'inde insan puanı 1 veya 2 oldu. Önceden yazılan ölçütlere göre bu puanlar yöntemleri karşılaştırmak için kullanılabilir, duyarlılık değerleri ise kesin sayılmamalıdır.
+Arama yöntemlerinin karşılaştırması, bir dil modelinin verdiği ilgililik puanlarına dayanır. 99 çiftte modelin üç kişinin ortak puanıyla uyumu orta düzeyde çıktı (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77). Modelin 2 puanı güvenilirdir, ama model insanlardan daha katıdır: 0 verdiği 33 çiftin 11'inde insan puanı 1 veya 2 oldu. Esas alınan hesapta, yani yalnızca kör puanlayan iki üyeyle, modelin bir üye kadar tutarlı olduğu söylenemez (Bölüm 6.3.3). Yine de 2 ve 1 puanları önceden yazılan ölçütleri karşıladığı için bu puanlar yöntemleri karşılaştırmakta kullanılabilir; duyarlılık değerleri ise kesin sayılmamalıdır.
 
 Çalışma şu yönlerde geliştirilebilir:
 
@@ -860,7 +860,7 @@ Arama yöntemlerinin karşılaştırması, bir dil modelinin verdiği ilgililik 
 Projede yapay zekâdan yardım alındı. Her üye kendi işinde nasıl yararlandığını yazar:
 
 - **Enes:** Kod, test ve rapor taslaklarının hazırlanmasında, hata ayıklamada ve PR incelemelerinde yapay zekâ aracından (Claude) yoğun biçimde yararlandı. q01–q20 adaylarını araç önerdi, Enes seçip onayladı.
-- **Hikmet:** Modül geliştirme, test senaryoları, sorgu adayları, metin taslağı ve kod incelemesinde yapay zekâ desteği kullandı. Gerçek ölçümler ve etiketler hazır olmadan sonuç üretmedi. 99 çifti kendisi puanladı; puanlamadan önce bir yapay zekâ değerlendirmesini görmüştü (Bölüm 6.1.4).
+- **Hikmet:** Modül geliştirme, test senaryoları, sorgu adayları, metin taslağı ve kod incelemesinde yapay zekâ desteği kullandı. Gerçek ölçümler ve etiketler hazır olmadan sonuç üretmedi. 99 çifti kendisi puanladı; puanlamadan önce ChatGPT'nin değerlendirmesini görmüştü ve üç çiftte ölçütleri netleştirmek için ona danıştı (Bölüm 6.1.4).
 - **Efe:** Modüllerini geliştirirken ve rapor bölümlerini yazarken yapay zekâdan yardım aldı. Yapay zekâ kod ve metin taslaklarına, hata ayıklamaya, kontrollere ve PR incelemelerine katkıda bulundu; önerilerden hangilerinin kullanılacağına Efe karar verdi. Sistemi kendi bilgisayarında kurdu, testleri çalıştırdı, RAG deneyini yürüttü ve 20 cevabı elle puanladı. Test sorgularını ve RAG sorularını onayladı, ekip arkadaşlarının sekiz PR'ını inceledi ve kendi işini PR'larla ekip incelemesine sundu.
 
 Bunun dışında iki dil modeli sistemin parçasıdır: `gemma3:12b` ilgililik puanlarını verir, `qwen3:8b` soruları cevaplar.
