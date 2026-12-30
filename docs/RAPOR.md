@@ -682,7 +682,7 @@ Tek başına BM25'te `prefix5`, gövdeleme yapılmamasından daha iyi sonuç ver
 
 Hibrit aramada üç seçenek birbirine yakındır ve hiçbir ikili arasında fark gösterilemedi. Gövdelemenin ortalamaya katkısı BM25'tekinden küçüktür. Bunun olası nedeni, BM25'in ek farkı yüzünden kaçırdığı ihalelerin bir kısmını anlamsal aramanın zaten bulmasıdır.
 
-Farkın kaynağı "yazıcı toneri" (q04) sorgusunda açıkça görülür. Gövdeleme yapılmayınca "toneri", ihalelerdeki "TONER" kelimesiyle eşleşmez ve ilk 10'a hiçbir toner ihalesi girmez (NDCG@10 0,298). `snowball` "toner" kelimesini eşleştirir ama "yazıcı"yı "yazıç" yaptığı için "YAZICILAR İÇİN TONER ALIMI" başlığını tam yakalayamaz (0,629). `prefix5` iki kelimeyi de eşleştirir (0,958).
+Farkın kaynağı "yazıcı toneri" (q04) sorgusunda açıkça görülür. Gövdeleme yapılmayınca "toneri", ihalelerdeki "TONER" kelimesiyle eşleşmez ve ilk 10'a başlığında toner geçen hiçbir ihale girmez (NDCG@10 0,298). `snowball` "toner" kelimesini eşleştirir ama "yazıcı"yı "yazıç" yaptığı için "YAZICILAR İÇİN TONER ALIMI" başlığını tam yakalayamaz (0,629). `prefix5` iki kelimeyi de eşleştirir (0,958).
 
 Sistemde deneyden önce seçilen `snowball` kullanılmaya devam edildi ve ana deney de onunla yapıldı. `prefix5`'in ona üstünlüğü gösterilemedi; ayrıca aynı 60 sorguya bakarak ayar değiştirmek sonuçları olduğundan iyi gösterebilirdi.
 
