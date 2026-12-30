@@ -15,6 +15,11 @@ function App() {
 
   return (
     <>
+      <header className="brand">
+        <strong>TenderAI</strong>
+        <span>İzmir Büyükşehir Belediyesi ihalelerinde arama ve soru-cevap</span>
+      </header>
+
       <nav className="tabs" aria-label="Sayfalar">
         {TABS.map((tab) => (
           <button
