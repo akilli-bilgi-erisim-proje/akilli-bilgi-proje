@@ -3,6 +3,32 @@
 Kamu ihalelerinde doğal dille arama yapan hibrit bilgi erişim sistemi. BM25 ve anlamsal aramayı RRF ile birleştirir,
 sonuçları cross-encoder ile yeniden sıralar ve yerel bir dil modeliyle kaynak gösteren cevaplar üretir.
 
+**Teknik rapor:** [docs/RAPOR.md](docs/RAPOR.md)
+
+[![Kurulum testi](https://github.com/akilli-bilgi-erisim-proje/akilli-bilgi-proje/actions/workflows/kurulum.yml/badge.svg?branch=main)](https://github.com/akilli-bilgi-erisim-proje/akilli-bilgi-proje/actions/workflows/kurulum.yml) Aşağıdaki kurulum, temiz bir Windows ve Linux bilgisayarda otomatik denenir.
+
+## Ekranlar
+
+| Arama | Karşılaştırma | Soru-cevap |
+|---|---|---|
+| ![Arama ekranı](docs/gorseller/arama-ekrani.png) | ![Karşılaştırma ekranı](docs/gorseller/karsilastirma-ekrani.png) | ![Soru-cevap ekranı](docs/gorseller/soru-cevap-ekrani.png) |
+| Seçilen yöntemle ihale arar | Aynı sorguyu dört yöntemle yan yana gösterir | Soruyu bulunan ihalelerden kaynak göstererek cevaplar |
+
+## Sonuçlar
+
+Dört yöntemin 60 sorgudaki ortalaması. Puanı 1 veya 2 olan ihaleler ilgili sayıldı, ölçümler ilk 10 sonuca bakar.
+
+| Yöntem | NDCG@10 | Kesinlik | Duyarlılık | MRR | Ortanca süre (ms) |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 0,736 | 0,630 | 0,413 | 0,894 | 0,5 |
+| Anlamsal | 0,678 | 0,592 | 0,378 | 0,875 | 53 |
+| Hibrit (RRF) | 0,744 | 0,657 | 0,433 | 0,919 | 68 |
+| Hibrit + rerank | 0,815 | 0,690 | 0,464 | 0,949 | 8.817 |
+
+![Dört yöntemin NDCG@10 değeri ve sorgu süresi](docs/results/grafikler/yontemler.png)
+
+En yüksek ortalama NDCG@10 değerini hibrit + rerank aldı (0,815); onu hibrit arama (0,744), BM25 (0,736) ve anlamsal arama (0,678) izledi. Yöntemler arasındaki farkların testi, sorgu türleri, ayar denemeleri ve soru-cevap deneyi raporun [7. bölümündedir](docs/RAPOR.md#7-deneyler-ve-bulgular).
+
 ## Ekip ve modüller
 
 | Üye | Modüller |
@@ -46,6 +72,7 @@ varsayılan ayarlar `backend/config.py` dosyasındadır.
    ```
 
    Windows PowerShell'de ilk iki satırın yerine `py -3.12 -m venv .venv` ve `.venv\Scripts\Activate.ps1` yazılır.
+   PowerShell bu betiği çalıştırmaya izin vermezse Komut İstemi'nde (cmd) `.venv\Scripts\activate.bat` kullanılabilir.
 
 3. Arayüz paketlerini kurun:
 
@@ -131,7 +158,7 @@ uv run python -m backend.eval.labeling check --results <deney klasörü>    # de
 
 Dense indeks yukarıdaki gibi `--revision` ile kurulmuş olmalıdır. Deneylerde yeniden sıralama modelleri de `pool.json` içindeki `reranker_revisions` sürümleriyle, `--reranker MODEL@SÜRÜM` biçiminde verilir.
 
-`judge` saatler sürebilir; durdurulursa aynı komut kaldığı yerden devam eder. Var olan havuzun, `qrels.json` dosyasının ve insan puanlama dosyalarının üzerine yazılmaz; başka bir model denemek için `--folder` ile ayrı klasör kullanılır.
+`judge` saatler sürebilir (Apple M4'te 2.443 çift yaklaşık 6 saat); durdurulursa aynı komut kaldığı yerden devam eder. Var olan havuzun, `qrels.json` dosyasının ve insan puanlama dosyalarının üzerine yazılmaz; başka bir model denemek için `--folder` ile ayrı klasör kullanılır.
 Herkes `data/qrels/human/<ad>.csv` dosyasında yalnızca `grade` sütununu doldurur ve bitirene kadar modelin veya diğerlerinin puanlarına bakmaz.
 
 ## Arama deneyleri
@@ -141,11 +168,13 @@ Etiketleme bitmiş, `data/qrels/qrels.json` oluşmuş olmalıdır. Etiketlemeden
 ```bash
 uv run python -m backend.eval.run_experiments --docs data/processed/docs.jsonl --chunks data/processed/chunks.jsonl --dataset-manifest data/processed/dataset_manifest.json --queries data/qrels/queries.jsonl --qrels data/qrels/qrels.json --bm25-index data/index/bm25_snowball --dense-index data/index/dense_e5 --reranker BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e --reranker cross-encoder/mmarco-mMiniLMv2-L12-H384-v1@1427fd652930e4ba29e8149678df786c240d8825 --both-thresholds --output-dir docs/results/hikmet_final
 uv run python -m backend.eval.run_stemming --output-dir docs/results/govdeleme
+uv run python -m backend.eval.run_casing --output <yeni dosya>
 ```
 
 İlk komut ana deneydir: dört arama yöntemini 60 sorguyla karşılaştırır, ayrıca RRF sabitini, yeniden sıralama derinliğini ve iki yeniden sıralama modelini dener.
 Sonuçlar iki klasöre yazılır: `threshold_1` 1 ve 2 puanlı, `threshold_2` yalnızca 2 puanlı ihaleleri ilgili sayar. İkinci komut üç gövdeleme seçeneğini karşılaştırır.
-Çıktı klasörü zaten varsa komutlar durur. Deney işlemcide uzun sürer; Apple işlemcili Mac'te sona `--device mps` eklenirse hızlanır (M4'te yaklaşık 7 dakika).
+Üçüncü komut bir ek denemedir: E5'e ve yeniden sıralama modeline küçük harfli metin verilirse sonuçların nasıl değiştiğini ölçer (rapor, Bölüm 8.2). Kayıtlı sonucu `docs/results/buyuk_harf.json` dosyasındadır.
+Çıktı zaten varsa komutlar durur. Ana deney Apple M4 işlemcide yaklaşık 9 dakika sürdü; Apple işlemcili Mac'te sona `--device mps` eklenince yaklaşık 7 dakika. Ek deneme `--device mps` ile yaklaşık 5 dakika sürdü.
 
 ## İnsan-LLM uyumu ve grafikler
 

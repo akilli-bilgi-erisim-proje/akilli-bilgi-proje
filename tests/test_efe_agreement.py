@@ -68,6 +68,8 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual({row["pairs"] for row in rows}, {3})
         self.assertAlmostEqual(rows[0]["same_grade"], 2 / 3)
         self.assertEqual(result["confusion"], [[1, 0, 0], [0, 1, 0], [0, 1, 0]])
+        self.assertEqual(list(result["confusion_by_member"]), ["efe", "enes", "hikmet"])
+        self.assertEqual(result["confusion_by_member"]["efe"], [[1, 1, 0], [0, 0, 0], [0, 1, 0]])
         self.assertIn("| LLM – ortak insan puanı | 3 | %67 |", to_markdown(result))
 
     def test_all_raters_must_grade_the_same_pairs(self):

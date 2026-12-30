@@ -1,0 +1,180 @@
+{
+  "dataset_hashes": {
+    "docs": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+    "chunks": "18c1f9e992fd98d0fbc33154b01d1f1394792414bf6d5619c128e20e76471349",
+    "queries": "d05cb014d43120200d16004236d6cc086be70470e8837a3afd0afe76f7782045",
+    "qrels": "7973157ac11d807512aa849b938c2df453ff660a6a8c9ddaad535b172c6522e8",
+    "bm25_index": "3dc4eefb0674ac26d8f23c531f393a5d3afa1ee74fda06b8e8a719df549eb5af",
+    "dense_index": "a73ce0a995d22a2f470b638cc65e3bef539867d5b1c064a5125802e41a644a51",
+    "dataset_manifest": "3bc1b25f31ecb5c932383041c340d3658544d4e7118d285d4e28d6ac725e175a"
+  },
+  "dataset_decision": {
+    "dataset_id": "izmir-final-20261227-r1",
+    "purpose": "final",
+    "decision_status": "confirmed",
+    "source_description": "İzmir Büyükşehir Belediyesi — Sonuçlanan İhale Bilgileri / https://acikveri.bizizmir.com/dataset/sonuclanan-ihale-bilgileri (27 Aralık 2026'da indirildi)",
+    "permission_basis": "İzmir Büyükşehir Belediyesi Açık Veri Lisansı, CC BY 4.0. Nihai korpus kararı, bu dosyayı ekleyen PR'ın ekip onayıyla birleştirilmesiyle geçerli olur.",
+    "docs_sha256": "cb51e04e058a2f23a7c4c78556f9c90ce0134fdfa0812ae639b44fd2f20e14b9",
+    "chunks_sha256": "18c1f9e992fd98d0fbc33154b01d1f1394792414bf6d5619c128e20e76471349",
+    "corpus_sha256": "882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4",
+    "raw_sha256": "de2a2a8676751b082a5ff8431d17af0ea626de8adf7e7b62e4bba0ee8ca54186",
+    "doc_count": 2262,
+    "chunk_count": 2262
+  },
+  "corpus_sha256": "882f592dd486420ff05c3d2ec668868d0cffea89e399ede9b086ed019156c9d4",
+  "document_count": 2262,
+  "chunk_count": 2262,
+  "e5_model": "intfloat/multilingual-e5-base",
+  "e5_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "variants": [
+    {
+      "name": "bm25",
+      "family": "main",
+      "mode": "bm25",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "dense",
+      "family": "main",
+      "mode": "dense",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "hybrid",
+      "family": "main",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "hybrid_rerank",
+      "family": "main",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_10",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 10,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_30",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 30,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_60",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rrf_k_100",
+      "family": "rrf_k",
+      "mode": "hybrid",
+      "rrf_k": 100,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_10",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 10,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_20",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 20,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_30",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "rerank_depth_50",
+      "family": "rerank_depth",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 50,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "reranker_model_1",
+      "family": "reranker_model",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "BAAI/bge-reranker-v2-m3",
+      "reranker_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    },
+    {
+      "name": "reranker_model_2",
+      "family": "reranker_model",
+      "mode": "hybrid_rerank",
+      "rrf_k": 60,
+      "rerank_depth": 30,
+      "reranker_model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "reranker_revision": "1427fd652930e4ba29e8149678df786c240d8825"
+    }
+  ],
+  "identical_ablation_configs": "reused; source_variant identifies original run",
+  "candidate_depth_chunks": 200,
+  "precision_recall_k": 10,
+  "mrr_cutoff": 10,
+  "binary_relevance_threshold": 2,
+  "repeats_per_query": 1,
+  "warmup": "first query once per variant",
+  "latency_definition": "median of wall-clock total_ms repeats, model/index loading excluded",
+  "unjudged_policy": "treated as zero for metric calculation; not proven irrelevant",
+  "significance": "paired two-sided Wilcoxon, six main-mode NDCG@10 comparisons, Holm correction",
+  "device_requested": "mps",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.12.16",
+  "processor": "arm",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "faiss-cpu": "1.16.1",
+    "torch": "2.16.0",
+    "sentence-transformers": "6.3.0"
+  },
+  "unpinned_model_revision": false,
+  "ranking_measurement": "same measured rankings and latency for both thresholds"
+}
