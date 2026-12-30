@@ -2441,3 +2441,5 @@
 {"qid": "q60", "doc_id": "6268", "grade": 0, "reason": "Festival organizasyonu değil, sahne ekipmanları sağlanması ve kurulumu hizmeti.", "model": "gemma3:12b@b92b218582c5", "key": "038d8fc42b4b275a"}
 {"qid": "q60", "doc_id": "6387", "grade": 1, "reason": "Festival organizasyonu, pazarlık usulüyle değil açık usulle yapılıyor.", "model": "gemma3:12b@b92b218582c5", "key": "a2df431439a0c0ca"}
 {"qid": "q60", "doc_id": "6404", "grade": 1, "reason": "Festival organizasyonu ile konser organizasyonu farklı konular, ancak usul aynı.", "model": "gemma3:12b@b92b218582c5", "key": "d9ea68a024921ce8"}
+{"qid": "q34", "doc_id": "137", "grade": 0, "reason": "Mobil uygulama ile ilgili değil, araç dönüşümü hizmeti.", "model": "gemma3:12b@b92b218582c5", "key": "7fdf44bf57888edb"}
+{"qid": "q52", "doc_id": "1541", "grade": 0, "reason": "Lazer terapisi oftalmoloji cihazı değil, konu farklı.", "model": "gemma3:12b@b92b218582c5", "key": "49947694aab6bd27"}

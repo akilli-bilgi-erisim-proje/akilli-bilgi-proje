@@ -367,13 +367,13 @@ Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırad
 
 <!-- SONUC:HAVUZ -->
 
-Havuzda 2.443 çift oluştu; bir sorguya en az 26, en çok 68, ortalama 41 ihale düştü.
+İlk havuzda 2.443 çift oluştu. Ana deney başka bir bilgisayarda çalıştırılınca, eşit puanlı ihalelerin sırası değiştiği için ilk 10'a puansız iki çift girdi. Bunlar aynı model ve yönergeyle puanlanıp havuza eklendi, ikisi de 0 aldı; önceki puanlar değiştirilmedi. Son havuzda 2.445 çift vardır; bir sorguya en az 26, en çok 68, ortalama 41 ihale düştü.
 
 | Modelin puanı | Çift | Pay |
 |---:|---:|---:|
 | 2 | 366 | %15 |
 | 1 | 661 | %27 |
-| 0 | 1.416 | %58 |
+| 0 | 1.418 | %58 |
 
 Ortak kelimesiz 10 sorgunun 9'unda, sorgu yazılırken düşünülen hedef ihale havuza hiç girmedi: 18 ayarın hiçbiri onu havuza alınan üst sıralarda getirmedi. Eş anlamlı 10 sorgunun hedeflerinin hepsi havuzdadır. Bunun indeks hatası olmadığı ayrıca denetlendi: tek başına anlamsal arama bu 9 hedefi 46. ile 1.176. sıralar arasına koyuyor. Aynı konudaki başka ihaleler bulunmuş olabilir (örneğin "oftalmoloji cihazı" aramasında başka bir göz muayene üniti ihalesi), ama 9 hedefin kendisi puansız kaldığı için ölçülere yansımaz. Bu yüzden ortak kelimesiz sorgulardaki NDCG ve duyarlılık değerleri olduğundan yüksek çıkabilir ve asıl hedefin bulunduğu biçiminde yorumlanmamalıdır. Havuz, sonuçlar görüldükten sonra değiştirilmedi. Ayrıca 3 sorguda (q12, q13, q30) havuzdaki hiçbir ihale 2 almadı; dar eşikte bu sorguların kesinlik, duyarlılık ve MRR değeri 0 sayılır.
 
@@ -657,7 +657,7 @@ Bölüm 4.1.1'deki üç seçenek aynı 60 sorgu ve aynı ilgililik puanlarıyla,
 | Hibrit | `snowball` | 0,744 | 0,652 | 0,427 | 0,919 |
 | Hibrit | `prefix5` | 0,739 | 0,650 | 0,423 | 0,895 |
 
-Kesinlik ve duyarlılık da geniş eşikle verilmiştir. Dar eşiğin değerleri `docs/results/govdeleme/summary.csv` dosyasındadır.
+Kesinlik ve duyarlılık da geniş eşikle verilmiştir. `snowball` satırları ana deneydekiyle aynı ayarlardır; BM25 satırındaki küçük fark (0,737 ve 0,736), iki bilgisayarda eşit puanlı ihalelerin farklı sıralanmasından gelir. Dar eşiğin değerleri `docs/results/govdeleme/summary.csv` dosyasındadır.
 
 <!-- /SONUC:GOVDE_TABLO -->
 
