@@ -108,10 +108,15 @@ def analyze(llm: Grades, humans: dict[str, Grades]) -> dict:
     # Üç kişinin ortancası: en az ikisi aynı puanı verdiyse o puan, üçü de farklıysa 1.
     common = {pair: median_low([grades[pair] for grades in humans.values()]) for pair in pairs}
     raters = {"LLM": llm, **humans}
+
+    def against_llm(grades: Grades) -> list[list[int]]:
+        return confusion([grades[pair] for pair in pairs], [llm[pair] for pair in pairs]).tolist()
+
     return {
         "comparisons": [compare("LLM", llm, COMMON, common, pairs)]
         + [compare(a, raters[a], b, raters[b], pairs) for a, b in combinations(raters, 2)],
-        "confusion": confusion([common[pair] for pair in pairs], [llm[pair] for pair in pairs]).tolist(),
+        "confusion": against_llm(common),
+        "confusion_by_member": {name: against_llm(grades) for name, grades in humans.items()},
     }
 
 

@@ -12,7 +12,7 @@
 
 ## Özet
 
-Bu çalışmada, İzmir Büyükşehir Belediyesi'nin 2.262 ihalesinde arama yapan ve ihalelerle ilgili soruları kaynak göstererek cevaplayan bir sistem geliştirildi. Sistem dört arama yöntemi sunar: kelime eşleşmesine dayanan BM25, E5 modeliyle anlamsal arama, ikisini RRF ile birleştiren hibrit arama ve hibrit sonucun cross-encoder ile yeniden sıralanması. <!-- SONUC:OZET_ARAMA -->[Deneyden sonra: arama yöntemlerinin karşılaştırması.]<!-- /SONUC:OZET_ARAMA --> Soru-cevap bölümünde dil modeli yalnızca bulunan ihalelere dayanır; 20 soruluk deneyde 19 soru tam doğru cevaplandı (%95 güven aralığı %76–%99). <!-- SONUC:OZET_UYUM -->[Puanlamadan sonra: dil modelinin üç kişinin puanlarıyla uyumu.]<!-- /SONUC:OZET_UYUM -->
+Bu çalışmada, İzmir Büyükşehir Belediyesi'nin 2.262 ihalesinde arama yapan ve ihalelerle ilgili soruları kaynak göstererek cevaplayan bir sistem geliştirildi. Sistem dört arama yöntemi sunar: kelime eşleşmesine dayanan BM25, E5 modeliyle anlamsal arama, ikisini RRF ile birleştiren hibrit arama ve hibrit sonucun cross-encoder ile yeniden sıralanması. 60 sorguda en yüksek ortalama NDCG@10 değerini hibrit + rerank aldı (0,815); onu hibrit arama (0,744), BM25 (0,736) ve anlamsal arama (0,678) izledi. Hibrit arama anlamsal aramadan (fark +0,066; p = 0,011) daha iyi sıraladı. 60 sorguyla hibrit aramanın BM25'ten (fark +0,008; p = 0,534) farklı sıraladığı gösterilemedi. Yeniden sıralama hibrit aramadan (fark +0,071; p = 0,003) daha iyi sıraladı. Soru-cevap bölümünde dil modeli yalnızca bulunan ihalelere dayanır; 20 soruluk deneyde 19 soru tam doğru cevaplandı (%95 güven aralığı %76–%99). Yöntemlerin karşılaştırıldığı ilgililik puanlarını bir dil modeli verdi. 99 çiftte bu puanların üç kişinin ortak puanıyla uyumu orta düzeyde çıktı (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77); bu kişilerden biri yapay zekâ değerlendirmesini önceden görmüştü.
 
 **Anahtar kelimeler:** ihale arama, hibrit arama, BM25, anlamsal arama, RRF, yeniden sıralama, erişimle desteklenen üretim (RAG), Türkçe bilgi erişimi
 
@@ -156,7 +156,7 @@ flowchart LR
 | Soru-cevap | `backend/rag` | Bulunan ihalelerden kaynak gösteren cevap üretir | Efe |
 | API | `backend/api` | Arayüzden gelen istekleri karşılar | Efe |
 | Arayüz | `frontend` | Arama ekranı (Enes), karşılaştırma ekranı (Hikmet), soru-cevap ekranı ve ekranların birleştirilmesi (Efe) | Üç üye |
-| Değerlendirme | `backend/eval` | Etiketleme (Enes), metrikler ve deneyler (Hikmet), insan-LLM uyumu, grafikler ve RAG deneyi (Efe) | Üç üye |
+| Değerlendirme | `backend/eval` | Etiketleme (Enes), metrikler ve deneyler (Hikmet), insan-LLM uyumu, grafikler, RAG deneyi ve büyük harf denemesi (Efe) | Üç üye |
 
 Sunucu tarafı Python ile, arayüz React ve TypeScript ile yazıldı. Başlıca kütüphaneler BM25S, Sentence Transformers, FAISS ve FastAPI'dir. Dil modelini Ollama çalıştırır.
 
@@ -178,11 +178,12 @@ Boş sorgu veya bilinmeyen yöntem gibi geçersiz istekler hata koduyla geri çe
 
 - **Modeller bir kez yüklenir.** İndeksler ve arama modelleri her istekte değil, sunucu açılırken belleğe alınır.
 - **Yanlış indeksle açılmaz.** Her indeks, kurulduğu verinin özetini saklar. Veri değişmiş ama indeks yenilenmemişse sunucu hata vererek durur; aksi halde sistem fark edilmeden yanlış ihaleyi gösterebilirdi.
-- **İki arama paralel çalışır.** Hibrit aramada BM25 ve anlamsal arama aynı anda çalıştırılır. Bu veri boyutunda kazancı küçüktür: Bölüm 7.4'teki 20 soruda BM25 ortalama 1 ms, anlamsal arama 20 ms, yeniden sıralama ise 1,6 saniye sürdü. Daha büyük bir veride iki arama da uzayacağı için kazancın artması beklenir.
+- **İki arama paralel çalışır.** Hibrit aramada BM25 ve anlamsal arama aynı anda çalıştırılır. Bu veri boyutunda kazancı küçüktür: ana deneyde bir sorgu BM25 ile 0,5 ms, anlamsal aramayla 53 ms, yeniden sıralamayla 8,8 saniye sürdü (ortanca değerler, Tablo 15). Daha büyük bir veride iki arama da uzayacağı için kazancın artması beklenir.
 - **Cevap yazıldıkça gösterilir.** Dil modelinin cevabı bitirmesi saniyeler sürer. `/api/ask` bu yüzden cevabı tek parça değil, satır satır JSON olarak gönderir. Kullanıcı önce bulunan ihaleleri görür, cevap bunun üstüne yazılır.
 - **Sorular dışarı gönderilmez.** Arama modelleri ve dil modeli bilgisayara bir kez indirilir, sonra yerelde çalışır. API anahtarı veya ücretli bir servis gerekmez.
 - **Eski sonuç yenisine karışmaz.** Yeni bir istek başlayınca süren istek iptal edilir. Arama ve karşılaştırma ekranları, eksik ya da başka bir sorguya ait cevabı göstermek yerine hata verir.
 - **Model çıktısı düz metindir.** Cevap ekrana HTML olarak değil metin olarak yazılır. Kaynak bağlantıları yalnızca `http` veya `https` ile başlıyorsa tıklanabilir.
+- **Kurulum otomatik denenir.** Kod değişen her PR'da GitHub Actions, README'deki kurulumu, testleri ve dört yöntemle bir örnek aramayı temiz bir Windows ve Linux bilgisayarda çalıştırır. Windows'ta çıkan iki sorun düzeltildi: FAISS, yolunda Türkçe harf olan klasördeki indeksi açamıyordu; satır sonları değiştiği için de puan dosyasının özeti tutmuyordu. Ollama kurulmadığından soru-cevap bu testte denenmez.
 
 ### 3.5 Sınırlılıklar
 
@@ -245,7 +246,7 @@ BM25 modülü ham sorguyu alır, puanı sıfırdan büyük parçaları sıralı 
 
 BM25 yalnızca ortak kelimelere bakar. Anlamsal arama ise sorguyu ve ihaleleri aynı uzayda birer vektöre çevirir, vektörü sorgununkine en yakın ihaleleri getirir. Böylece sorguyla hiç ortak kelimesi olmayan bir ihale de bulunabilir.
 
-**Model.** Vektörleri `intfloat/multilingual-e5-base` modeli üretir [8]. Çok dilli olan bu model ihale verisiyle eğitilmedi, hazır haliyle kullanıldı. E5, sorgu ile belgeyi metnin başındaki önekten ayırt eder; bu yüzden sorgulara `query:`, ihale metinlerine `passage:` öneki eklenir. Model en fazla 512 token okur. Verideki en uzun ihale 275 token olduğu için hiçbir metin kesilmedi.
+**Model.** Vektörleri `intfloat/multilingual-e5-base` modeli üretir [8]. Çok dilli olan bu model ihale verisiyle eğitilmedi, hazır haliyle kullanıldı. E5, sorgu ile belgeyi metnin başındaki önekten ayırt eder; bu yüzden sorgulara `query:`, ihale metinlerine `passage:` öneki eklenir. Model en fazla 512 token okur. Bütün metinler modelin kendi tokenizer'ıyla sayıldı: en uzunu 275 token tutuyor, bu yüzden hiçbir metin kesilmedi.
 
 **İndeks ve arama.** Her ihale 768 sayılık bir vektörle gösterilir. Vektörlerin uzunluğu 1'e getirildiği için iç çarpım, kosinüs benzerliğine eşittir:
 
@@ -253,13 +254,13 @@ $$
 \cos(q,d)=\frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\lVert\mathbf{d}\rVert}=\mathbf{q}\cdot\mathbf{d}
 $$
 
-Vektörler FAISS kütüphanesinin [9] `IndexFlatIP` indeksinde tutulur. Bu indeks yaklaşık arama yapmaz: sorguyu bütün ihalelerle karşılaştırır ve en yakın 200 ihaleyi döndürür. 2.262 ihale için bu yeterince hızlıdır. Bölüm 7.4'teki 20 soruda, sorgunun vektöre çevrilmesi dahil ortalama 20 ms sürdü.
+Vektörler FAISS kütüphanesinin [9] `IndexFlatIP` indeksinde tutulur. Bu indeks yaklaşık arama yapmaz: sorguyu bütün ihalelerle karşılaştırır ve en yakın 200 ihaleyi döndürür. 2.262 ihale için bu yeterince hızlıdır. Ana deneyde bir arama, sorgunun vektöre çevrilmesi dahil ortanca 53 ms sürdü (Tablo 15).
 
 Bu davranış BM25'ten farklıdır. BM25, sorguyla ortak kelimesi olmayan ihaleyi listelemez. Anlamsal arama ise sorgu ne olursa olsun en yakın 200 ihaleyi döndürür; bu yüzden listenin altlarında ilgisiz ihaleler de bulunur.
 
 **Veri denetimi.** İndeksle birlikte modelin adı ve sürümü (`d128750`), ihale metinlerinin sıralı SHA-256 özeti saklanır. Metinler veya sıraları değişmişse indeks açılmaz. Böylece bir vektörün yanlış ihaleyle eşleşmesi önlenir.
 
-**Sınırlılık.** Model ihale metinleriyle eğitilmediği için bu alana özgü terimlerde zorlanabilir. Benzerlik puanının mutlak değeri de "ilgili" veya "ilgisiz" demek için kullanılamaz, yalnızca sıralama için anlamlıdır.
+**Sınırlılık.** Model ihale metinleriyle eğitilmediği için bu alana özgü terimlerde zorlanabilir. Metinler modele veride yazıldığı gibi verilir ve başlıkların çoğu büyük harflidir; bunun etkisi Bölüm 8.2'de incelenir. Benzerlik puanının mutlak değeri de "ilgili" veya "ilgisiz" demek için kullanılamaz, yalnızca sıralama için anlamlıdır.
 
 ### 4.3 Hibrit arama ve yeniden sıralama
 
@@ -275,7 +276,7 @@ Hibrit arama üç adımda çalışır:
 
 1. BM25 ve anlamsal arama aynı anda çalıştırılır, her biri en çok 200 sonuç döndürür.
 2. Sonuçlar ihale düzeyine indirilir: bir ihalenin birden fazla parçası bulunduysa en iyi sıradaki parça alınır. Bu veride her ihale tek parça olduğu için bu adım sıralamayı değiştirmez.
-3. İki liste RRF ile birleştirilir. Puanlar eşitse önce iki listedeki en iyi sıraya, sonra ihale numarasına bakılır. Böylece aynı sorgu hep aynı sıralamayı verir.
+3. İki liste RRF ile birleştirilir. Puanlar eşitse önce iki listedeki en iyi sıraya, sonra ihale numarasına bakılır; böylece aynı iki listeden hep aynı sıralama çıkar. BM25'te eşit skor alan ihaleler için ise böyle bir kural yoktur: sıraları aynı bilgisayarda değişmez, farklı bir işlemcide değişebilir.
 
 **Yeniden sıralama.** E5, sorguyu ve ihaleyi birbirinden ayrı iki vektöre çevirir. Cross-encoder ise sorguyu ve ihale metnini birlikte okur ve bu çift için tek bir ilgililik puanı verir [11]. Bu daha ayrıntılı bir karşılaştırmadır, ancak model her çift için yeniden çalışır. Bu yüzden bütün veriye değil, hibrit aramanın yalnızca ilk 30 ihalesine uygulanır. Kullanılan model, çok dilli BGE-M3 modeli [12] üzerine kurulan `BAAI/bge-reranker-v2-m3`'tür; o da ihale verisiyle eğitilmedi.
 
@@ -291,9 +292,9 @@ Cevaptaki her bilginin yanına kaynağının numarası yazdırılır. Kaynak gö
 
 ### 5.2 Kaynakların seçilmesi
 
-Soru, arama motoruna olduğu gibi verilir ve hibrit arama + yeniden sıralama (`hybrid_rerank`) ile ilk 5 ihale alınır. Dil modeli yalnızca bu 5 ihaleyi gördüğü için üst sıraların doğruluğu burada diğer ekranlardan daha önemlidir. <!-- SONUC:RAG_YONTEM -->[Deneyden sonra: ana deney bu yöntem seçimini destekliyor mu?]<!-- /SONUC:RAG_YONTEM -->
+Soru, arama motoruna olduğu gibi verilir ve hibrit arama + yeniden sıralama (`hybrid_rerank`) ile ilk 5 ihale alınır. Dil modeli yalnızca bu 5 ihaleyi gördüğü için üst sıraların doğruluğu burada diğer ekranlardan daha önemlidir. Ana deneyde de en yüksek NDCG@10 değerini bu yöntem aldı (Bölüm 7.1).
 
-Kaynak sayısını modelin bir seferde okuyabildiği metin belirledi. Ollama, modeli bu bilgisayarda varsayılan olarak 4.096 tokenlık bağlamla çalıştırır. Verideki en uzun 5 ihale, yönerge ve soruyla birlikte 2.798 token tutar ve sığar. En uzun 10 ihale 4.994 token tutar ve sığmaz; bu durumda Ollama hata vermeden metnin bir kısmını atar. Kaynaklar fark edilmeden kaybolmasın diye üst sınır 5 olarak belirlendi.
+Kaynak sayısını modelin bir seferde okuyabildiği metin belirledi. Ollama, modeli bu bilgisayarda varsayılan olarak 4.096 tokenlık bağlamla çalıştırır. Ollama'nın bildirdiği sayıya göre verideki en uzun 5 ihale, yönerge ve soruyla birlikte 2.798 token tutar ve sığar. En uzun 10 ihale 4.994 token tutar ve sığmaz; bu durumda Ollama hata vermeden metnin bir kısmını atar. Kaynaklar fark edilmeden kaybolmasın diye üst sınır 5 olarak belirlendi.
 
 Her ihale modele numarasıyla birlikte verilir: başlık, kurum, ihale tarihi, ihale kayıt numarası ve arama metni. Tarih ve kayıt numarası arama metninde bulunmadığı için ayrıca eklenir.
 
@@ -353,7 +354,7 @@ Test seti 60 sorgudan oluşur. Üç grup üyesinin her biri 20 sorgu hazırladı
 | Anlamsal, ortak kelimesiz | Hiç ortak kelime olmadan anlamı yakalama | "seyyar kitaplık otobüsü" → gezici kütüphane ihalesi | 10 |
 | Koşullu | Konuyla birlikte yer, birim veya usul koşulunu karşılama | "Buca ilçesinde park yenileme işi" | 20 |
 
-Anlamsal sorgular belirli bir hedef ihale düşünülerek yazıldı. Ortak kelimesiz sorgularda koşul gözle değil kodla denetlendi: durak kelimeler çıkarılıp gövdeleme yapıldıktan sonra sorgu ile hedef ihale arasında, `snowball` ve `prefix5` seçeneklerinin ikisinde de ortak terim kalmamalıdır. Hedef ihale otomatik olarak ilgili sayılmaz, diğerleri gibi puanlanır.
+Anlamsal sorgular belirli bir hedef ihale düşünülerek yazıldı. Ortak kelimesiz sorgularda koşul gözle değil kodla denetlendi: durak kelimeler çıkarılıp gövdeleme yapıldıktan sonra sorgu ile hedef ihale arasında, `snowball` ve `prefix5` seçeneklerinin ikisinde de ortak terim kalmamalıdır. Hedef ihale otomatik olarak ilgili sayılmaz; havuza girerse diğerleri gibi puanlanır.
 
 Sorgular yazılırken arama sonuçlarına bakılmaması kararlaştırıldı. Aksi halde bir yöntemin zaten bulduğu ihalelere uygun sorgular seçilebilir ve karşılaştırma o yöntemi kayırırdı. q01–q20 sorgularını bir yapay zekâ aracı veriyi inceleyerek önerdi, Enes seçip onayladı. q21–q40 sorgularını Hikmet yapay zekâ desteğiyle hazırladı. q41–q60 için adayları bir yapay zekâ aracı, veriden rastgele çekilen ihalelere bakarak önerdi; Efe 20'sini onayladı.
 
@@ -363,9 +364,7 @@ Sorgular yazılırken arama sonuçlarına bakılmaması kararlaştırıldı. Aks
 
 Havuz 18 arama ayarının sonuçlarından kurulur. Dört ana yöntemden ve iki ek gövdeleme seçeneğinin BM25 aramalarından ilk 20, deneylerde denenecek diğer ayarlardan (RRF sabiti, yeniden sıralama derinliği ve modeli, gövdelemeli hibrit arama) ilk 10 ihale alınır. Yalnızca ana yöntemler havuzlansaydı, sonradan denenen bir ayarın bulduğu yeni ihaleler puansız kalır ve haksız yere ilgisiz sayılırdı.
 
-Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırada bulduğu puanlayana gösterilmez. Havuz kurulduktan sonra sorgular veya veri değişirse kod eski havuzu kabul etmez. Havuz dosyası arama ayarlarını, model sürümlerini ve indeks özetlerini de saklar. Deneylerden sonra ayrı bir denetim, sonuçların aynı girdilerle üretildiğini ve ölçülen ilk sonuçlarda puansız ihale kalmadığını kontrol eder. <!-- SONUC:DENETIM -->[Deneyden sonra: denetimin sonucu.]<!-- /SONUC:DENETIM -->
-
-<!-- SONUC:HAVUZ -->
+Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırada bulduğu puanlayana gösterilmez. Havuz kurulduktan sonra sorgular veya veri değişirse kod eski havuzu kabul etmez. Havuz dosyası arama ayarlarını, model sürümlerini ve indeks özetlerini de saklar. Deneylerden sonra ayrı bir denetim, sonuçların aynı girdilerle üretildiğini ve ölçülen ilk sonuçlarda puansız ihale kalmadığını kontrol eder. Bu denetim ana deneyin iki eşiğinde ve gövdeleme deneyinde sorunsuz geçti.
 
 İlk havuzda 2.443 çift oluştu. Ana deney başka bir bilgisayarda çalıştırılınca, eşit puanlı ihalelerin sırası değiştiği için ilk 10'a puansız iki çift girdi. Bunlar aynı model ve yönergeyle puanlanıp havuza eklendi, ikisi de 0 aldı; önceki puanlar değiştirilmedi. Son havuzda 2.445 çift vardır; bir sorguya en az 26, en çok 68, ortalama 41 ihale düştü.
 
@@ -377,8 +376,6 @@ Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırad
 
 Ortak kelimesiz 10 sorgunun 9'unda, sorgu yazılırken düşünülen hedef ihale havuza hiç girmedi: 18 ayarın hiçbiri onu havuza alınan üst sıralarda getirmedi. Eş anlamlı 10 sorgunun hedeflerinin hepsi havuzdadır. Bunun indeks hatası olmadığı ayrıca denetlendi: tek başına anlamsal arama bu 9 hedefi 46. ile 1.176. sıralar arasına koyuyor. Aynı konudaki başka ihaleler bulunmuş olabilir (örneğin "oftalmoloji cihazı" aramasında başka bir göz muayene üniti ihalesi), ama 9 hedefin kendisi puansız kaldığı için ölçülere yansımaz. Bu yüzden ortak kelimesiz sorgulardaki NDCG ve duyarlılık değerleri olduğundan yüksek çıkabilir ve asıl hedefin bulunduğu biçiminde yorumlanmamalıdır. Yukarıdaki iki çift dışında havuz, sonuçlar görüldükten sonra değiştirilmedi. Ayrıca 3 sorguda (q12, q13, q30) havuzdaki hiçbir ihale 2 almadı; dar eşikte bu sorguların kesinlik, duyarlılık ve MRR değeri 0 sayılır.
 
-<!-- /SONUC:HAVUZ -->
-
 #### 6.1.3 İlgililik puanları
 
 **Tablo 10.** İlgililik puanlarının anlamı
@@ -389,13 +386,15 @@ Ortak kelimesiz 10 sorgunun 9'unda, sorgu yazılırken düşünülen hedef ihale
 | 1 | Kısmen ilgili: konuyla bağlantılı, ama başka bir iş veya bir koşula uymuyor |
 | 0 | İlgisiz: konusu farklı veya yalnızca "alım", "bakım" gibi genel bir kelime ortak |
 
-Havuzdaki bütün çiftleri yerelde çalışan `gemma3:12b` dil modeli puanlar. Dil modellerinin ilgililik puanlamasında insanlara yakın sonuç verebildiği bildirilmiştir [18], ancak bu her veri ve model için geçerli sayılamaz; bu yüzden puanlar ayrıca insan değerlendirmesiyle denetlenir. Soru-cevap bölümünde kullanılan `qwen3:8b` modeli puanlamada kullanılmaz, böylece aynı model hem cevap üreten hem değerlendiren konumda olmaz.
+Havuzdaki bütün çiftleri yerelde çalışan `gemma3:12b` dil modeli puanlar. Bu işlem Apple M4 işlemcili bir bilgisayarda yaklaşık 6 saat sürdü. Dil modellerinin ilgililik puanlamasında insanlara yakın sonuç verebildiği bildirilmiştir [18], ancak bu her veri ve model için geçerli sayılamaz; bu yüzden puanlar ayrıca insan değerlendirmesiyle denetlenir. Soru-cevap bölümünde kullanılan `qwen3:8b` modeli puanlamada kullanılmaz, böylece aynı model hem cevap üreten hem değerlendiren konumda olmaz.
 
 Modele yönerge, sorgu ve ihalenin başlığı, birimi, türü, usulü ve tarihi verilir. Model kısa bir gerekçe ve puan döndürür. Yönerge, test setine alınmayan birkaç deneme sorgusuyla düzenlendi. İlk halinde model, "okulların tamiratı" aramasında yalnızca "tamir" kelimesi ortak olan araç bakım ihalelerine de 1 veriyordu. Yönergeye örnekler eklenince bu eğilim azaldı ama tamamen kaybolmadı. Bu nedenle kesinlik, duyarlılık ve MRR iki ayrı eşikle verilir: 1 ve 2 puanı ilgili sayan geniş eşik ile yalnızca 2 puanı ilgili sayan dar eşik. İkisi arasındaki fark, 1 puanındaki olası cömertliğin sonuçları ne kadar etkilediğini gösterir. NDCG puanların derecesini doğrudan kullandığı için eşikten etkilenmez.
 
 #### 6.1.4 İnsan değerlendirmesiyle denetim
 
-Üç grup üyesi aynı 99 çifti birbirinden bağımsız puanlar. Çiftler, modelin 0, 1 ve 2 verdiği çiftlerden 33'er tane olacak biçimde rastgele seçilir; bir puandan yeterli çift yoksa kalanı diğerlerinden tamamlanır. Puanlama dosyasında modelin puanı yer almaz ve her üye çiftleri farklı sırada görür.
+Üç grup üyesi aynı 99 çifti puanladı. Çiftler, modelin 0, 1 ve 2 verdiği çiftlerden 33'er tane olacak biçimde rastgele seçildi. Puanlama dosyasında modelin puanı yer almadı ve her üye çiftleri farklı sırada gördü.
+
+Enes ve Efe modelin puanlarını görmeden puanladı. Hikmet ise daha önce bu çiftler için yapılmış bir yapay zekâ değerlendirmesini görmüştü; 99 çifti sonra terminalde baştan puanladı. Bu yüzden onun puanları kör sayılmaz. Bunun sonuçlara etkisi Bölüm 6.3'te ayrıca hesaplandı.
 
 Uyumun nasıl hesaplandığı, sonuçları ve yorumu Bölüm 6.3'tedir.
 
@@ -439,6 +438,8 @@ Arama deneylerindeki bütün ölçümler, `gemma3:12b` modelinin verdiği ilgili
 
 **Ortak insan puanı.** Puanları veren dil modeli (LLM), üç üyenin puanlarının ortancasıyla karşılaştırılır. En az iki üye aynı puanı verdiyse ortanca o puandır, üçü de farklı puan verdiyse 1'dir.
 
+**Kör olmayan puanlar.** Hikmet bir yapay zekâ değerlendirmesini önceden gördüğü için onun puanları LLM'inkilere olduğundan yakın çıkabilir. Bu nedenle Tablo 12'deki sorular iki kez cevaplanır: önce planlandığı gibi üç üyeyle, sonra yalnızca Enes ve Efe'nin puanlarıyla. İki kişinin ortancası alınamadığı için ikinci hesapta bu iki üyenin oranlarının ortalaması kullanılır. Cevaplar ayrılırsa ikinci hesap esas alınır. Bu kural, uyum hesaplanmadan önce kondu.
+
 **Ölçüler.** Aynı puan oranı, Cohen'in kappa katsayısı [23] ve karesel ağırlıklı kappa [24] hesaplanır. Ana ölçü ağırlıklı kappa'dır, çünkü puanlar sıralıdır: ilgisiz bir ihaleye 2 vermek, 1 vermekten daha büyük bir hatadır. Bu ölçü 0 ile 2 arasındaki ayrılığı, 0 ile 1 arasındakinden dört kat ağır sayar. Üyelerin kendi aralarındaki uyumu da verilir, çünkü insanların anlaşamadığı yerde LLM'den tam uyum beklenemez.
 
 $$
@@ -476,49 +477,63 @@ Sözel karşılık için Landis ve Koch'un ölçeği [27] ağırlıksız kappa'y
 
 **Tablo 13.** LLM ile üyelerin ve üyelerin kendi aralarındaki uyumu (99 çift)
 
-<!-- SONUC:UYUM_TABLO -->
-
-[Puanlamadan sonra: yedi karşılaştırma.]
-
-<!-- /SONUC:UYUM_TABLO -->
+| Karşılaştırma | Aynı puan | Kappa | Ağırlıklı kappa | %95 güven aralığı |
+|---|---:|---:|---:|---:|
+| LLM – ortak insan puanı | %65 | 0,47 | 0,65 | 0,51–0,77 |
+| LLM – Efe | %59 | 0,38 | 0,65 | 0,51–0,75 |
+| LLM – Enes | %46 | 0,20 | 0,36 | 0,22–0,49 |
+| LLM – Hikmet | %69 | 0,53 | 0,69 | 0,55–0,79 |
+| Efe – Enes | %62 | 0,38 | 0,56 | 0,42–0,69 |
+| Efe – Hikmet | %74 | 0,60 | 0,80 | 0,70–0,88 |
+| Enes – Hikmet | %59 | 0,32 | 0,50 | 0,34–0,64 |
 
 Sonraki tabloda her sütun, LLM'in o puanı verdiği çiftleri gösterir.
 
 **Tablo 14.** LLM puanlarına karşı ortak insan puanları (çift sayısı)
 
-<!-- SONUC:KARISIKLIK -->
+| Ortak insan puanı ↓ / LLM puanı → | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| 0 | 22 | 8 | 1 |
+| 1 | 7 | 12 | 2 |
+| 2 | 4 | 13 | 30 |
 
-[Puanlamadan sonra: çift sayıları.]
+1. **LLM bir üye kadar tutarlı mı?** Üç üyeyle evet: LLM'in üyelerle ağırlıklı kappa ortalaması 0,56, üyelerin kendi aralarındaki en düşük değer 0,50.
+2. **2 puanı güvenilir mi?** LLM'in 2 verdiği çiftlerde ortak insan puanının da 2 olma oranı: 30/33 çift, %91; %95 güven aralığı %76–%97. Oran yarının altında olmadığı için sonuçlar 8.1'deki kurallarla yorumlanır.
+3. **1 puanı fazla cömert mi?** LLM'in 1 verdiği çiftlerde ortak insan puanının 0 olma oranı: 8/33 çift, %24; %95 güven aralığı %13–%41. Oran yarıyı aşmadığı için geniş eşik de kullanılabilir.
+4. **0 puanı ilgili ihaleleri kaçırıyor mu?** LLM'in 0 verdiği çiftlerde ortak insan puanının 1 veya 2 olma oranı: 11/33 çift, %33; %95 güven aralığı %20–%50. Havuzdaki 1.418 sıfır puana uygulanırsa kaçırılan ilgili ihale sayısı yaklaşık 473 olur (aralık 280–715). Örnekteki 11 çiftin 7'sinde insan puanı 1'dir, yani bunların çoğu aranan işin kendisi değil, onunla bağlantılı işlerdir.
 
-<!-- /SONUC:KARISIKLIK -->
+LLM ile ortak insan puanı arasındaki kappa, Landis ve Koch ölçeğinde orta uyuma karşılık gelir. LLM'in her puanı havuzdaki payıyla ağırlıklandırıldığında, bütün havuzda ortak insan puanıyla aynı olma oranı yaklaşık %62 olarak tahmin edilir.
 
-<!-- SONUC:DORT_SORU -->
-
-[Puanlamadan sonra: dört sorunun cevabı ve havuz geneli için tahmin.]
-
-<!-- /SONUC:DORT_SORU -->
+**Yalnızca kör puanlayan iki üyeyle.** 2. ve 3. sorunun cevabı değişmez: oranlar sırasıyla %88 ve %32 olur. 4. sorudaki oran %47'ye, kaçırılan ilgili ihale tahmini de yaklaşık 666'ya çıkar. 1. sorunun cevabı ise değişir: LLM'in bu iki üyeyle ortalaması 0,50, iki üyenin kendi arasındaki değer 0,56 oldu. Bölüm 6.3.1'deki kurala göre bu hesap esas alınır, yani LLM'in bir üye kadar tutarlı olduğu söylenemez.
 
 #### 6.3.4 Ayrılan puanlar
 
-<!-- SONUC:AYRILAN -->
+99 çiftin 35'inde LLM ile ortak insan puanı ayrıldı. LLM bunların 24'ünde insanlardan düşük, 11'inde yüksek puan verdi. Yani LLM insanlardan daha katıdır. Fark üç üyede de aynı yöndedir ama büyüklüğü değişir: LLM'in düşük ve yüksek kaldığı çift sayısı Efe'ye göre 22 ve 19, Enes'e göre 43 ve 10, Hikmet'e göre 22 ve 9'dur.
 
-[Puanlamadan sonra: LLM'in 1, ortak insan puanının 0 olduğu çiftlerden üç örnek.]
+**LLM'in düşük puan verdiği çiftler.** En kalabalık grup, LLM'in 1, insanların 2 verdiği 13 çifttir. Bunların 9'u koşullu sorgulardadır. Örneğin "itfaiye için yemek hizmeti" (q58) aramasında Maaş Tahakkuk Şube Müdürlüğü'nün öğle yemeği hizmetine üç üye de 2, LLM ise 1 verdi. Tablo 10'a göre koşula uymayan ihale 1 almalıdır; burada LLM yönergeye insanlardan daha sıkı uydu. "firewall lisans yenileme" (q50) aramasında da üç üye "Yazıcı Yönetim Yazılımı İçin Lisans" ihalesine 2, LLM 0 verdi. Bu örnekler insan puanlarının da kesin doğru sayılamayacağını gösterir.
 
-<!-- /SONUC:AYRILAN -->
+**LLM'in yüksek puan verdiği çiftler.** LLM'in 1 verdiği, ortak insan puanının 0 olduğu 8 çift vardır. Bunlarda çoğunlukla yalnızca genel bir kelime veya birim ortaktır:
 
-Yönerge hazırlanırken LLM, yalnızca "tamir" gibi genel bir kelimesi ortak olan ihalelere de 1 verme eğilimi göstermişti (Bölüm 6.1.3). Bu eğilim sürüyorsa kelime eşleşmesine dayanan BM25, geniş eşikte olduğundan iyi görünebilir.
+- "araçlar için zorunlu trafik sigortası" (q43) → "Ford ve Temsa Marka Araçlar İçin Yedek Parça Alımı": yalnızca "araçlar" kelimesi ortaktır.
+- "hidrolik mantar bariyerlerin bakımı" (q24) → "Tuvalet Temizliği, Mobil Tuvalet Kiralanması ve Bakım Onarım Hizmeti": LLM gerekçesine "Bakım kelimesi ortak, ancak konu farklı" yazdığı halde 1 verdi.
+- "itfaiyeciler için alev almaz elbise" (q10) → "Spor Malzemeleri Alımı": alımı yapan birim itfaiyedir, aranan ürün farklıdır.
+
+Aynı eğilim yönerge hazırlanırken de görülmüştü (Bölüm 6.1.3).
+
+**Yöntemlere etkisi.** LLM'in düşük puan verdiği 24 çiftin 8'i BM25'in ilk 10 sonucundadır. Bu sayı anlamsal aramada 3, hibrit aramada 1, hibrit + rerank'te 2'dir. LLM'in yüksek puan verdiği 11 çiftin ise yalnızca 1'i BM25'in ilk 10 sonucundadır. Örnek küçük olduğu için buradan kesin bir sonuç çıkmaz, ama LLM puanları BM25'i olduğundan biraz kötü göstermiş olabilir.
 
 #### 6.3.5 Sınırlılıklar
 
 - **Az sayıda çift:** 99 çift havuzun küçük bir bölümüdür. LLM'in her puanı için yaklaşık 33 çift vardır, bu yüzden Bölüm 6.3.2'deki oranların güven aralığı geniştir.
 - **Bağımsızlık varsayımı:** Güven aralığı çiftleri birbirinden bağımsız sayar. Bazı çiftler aynı sorgudan geldiği için gerçek belirsizlik biraz daha büyük olabilir.
 - **Dengeli seçimin bilinmesi:** Üyeler, çiftlerin LLM'in üç puanından eşit sayıda seçildiğini bilerek puanlar. Bu bilgi kararlarını farkında olmadan etkileyebilir.
-- **Değerlendirenler:** Puanlayan üç kişi sistemi geliştiren kişilerdir ve ihale uzmanı değildir.
+- **Kör olmayan puanlar:** Hikmet'in puanları kör olmadığı için üç üyeyle bulunan uyum olduğundan yüksek çıkabilir. Kör puanlayan iki üyeyle yapılan hesap bu yüzden ayrıca verildi.
+- **Değerlendirenler:** Puanlayan üç kişi sistemi geliştiren kişilerdir ve ihale uzmanı değildir. Koşullu sorgularda yönergeden ayrıldıkları da oldu (Bölüm 6.3.4).
 - **Puanlar düzeltilmez:** İnsan puanları LLM'inkilerin yerine yazılmaz, bütün deneyler LLM puanlarıyla yapılır. Uyum düşük çıkarsa puanlar değil, sonuçların yorumu değişir.
 
 ## 7. Deneyler ve bulgular
 
-Arama deneylerinin hepsi aynı veri sürümü (`izmir-final-20261227-r1`), aynı 60 sorgu ve aynı ilgililik puanlarıyla yapılır. <!-- SONUC:ORTAM -->[Deneyden sonra: bilgisayar ve model sürümleri.]<!-- /SONUC:ORTAM -->
+Arama deneylerinin hepsi aynı veri sürümü (`izmir-final-20261227-r1`), aynı 60 sorgu ve aynı ilgililik puanlarıyla yapılır. Süreler AMD EPYC 9V74 işlemci (9 sanal çekirdek) ve 10 GB bellek bulunan bir bulut bilgisayarında (Linux, Python 3.12.16) ölçüldü; arama modelleri işlemcide çalıştı. Kullanılan model sürümleri: E5 `d128750`, `bge-reranker-v2-m3` `953dc6f` ve `mmarco-mMiniLMv2-L12-H384-v1` `1427fd6`.
 
 ### 7.1 Dört yöntemin karşılaştırılması
 
@@ -526,55 +541,54 @@ Bu deney S1, S2 ve S3 sorularını inceler. Ayarlar deneyden önce belirlendi: R
 
 **Tablo 15.** Dört yöntemin 60 sorgudaki ortalaması. Geniş eşikte 1 ve 2, dar eşikte yalnızca 2 puanı ilgili sayılır
 
-<!-- SONUC:ANA_TABLO -->
+| Yöntem | NDCG@10 | Kesinlik (geniş) | Kesinlik (dar) | Duyarlılık (geniş) | Duyarlılık (dar) | MRR (geniş) | MRR (dar) | Ortanca süre (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| BM25 | 0,736 | 0,630 | 0,392 | 0,413 | 0,698 | 0,894 | 0,822 | 0,5 |
+| Anlamsal | 0,678 | 0,592 | 0,355 | 0,378 | 0,665 | 0,875 | 0,824 | 53 |
+| Hibrit (RRF) | 0,744 | 0,657 | 0,398 | 0,433 | 0,712 | 0,919 | 0,831 | 68 |
+| Hibrit + rerank | 0,815 | 0,690 | 0,438 | 0,464 | 0,786 | 0,949 | 0,894 | 8.817 |
 
-[Deneyden sonra: dört yöntemin sonuç tablosu.]
-
-<!-- /SONUC:ANA_TABLO -->
-
-<!-- SONUC:SEKIL_yontemler results/grafikler/yontemler.png -->
-
-[Deneyden sonra: grafik.]
-
-<!-- /SONUC:SEKIL_yontemler -->
+![Dört yöntemin NDCG@10 değeri ve sorgu süresi. Çizgiler %95 güven aralığını gösterir](results/grafikler/yontemler.png)
 
 **Şekil 3.** Dört yöntemin NDCG@10 değeri ve sorgu süresi. Çizgiler %95 güven aralığını gösterir
 
 **Tablo 16.** Yöntemlerin ikili karşılaştırması (NDCG@10, 60 sorgu, Holm düzeltmeli p)
 
-<!-- SONUC:ANA_TEST -->
+| Karşılaştırma | NDCG@10 farkı | Sonucu değişen sorgu | Düzeltilmiş p | Sonuç |
+|---|---:|---:|---:|---|
+| BM25 → Anlamsal | −0,058 | 54 | 0,275 | Fark gösterilemedi |
+| BM25 → Hibrit (RRF) | +0,008 | 50 | 0,534 | Fark gösterilemedi |
+| BM25 → Hibrit + rerank | +0,079 | 49 | 0,001 | Hibrit + rerank daha iyi |
+| Anlamsal → Hibrit (RRF) | +0,066 | 52 | 0,011 | Hibrit (RRF) daha iyi |
+| Anlamsal → Hibrit + rerank | +0,137 | 53 | < 0,001 | Hibrit + rerank daha iyi |
+| Hibrit (RRF) → Hibrit + rerank | +0,071 | 51 | 0,003 | Hibrit + rerank daha iyi |
 
-[Deneyden sonra: altı ikili karşılaştırma.]
+En yüksek ortalama NDCG@10 değerini hibrit + rerank aldı (0,815); onu hibrit arama (0,744), BM25 (0,736) ve anlamsal arama (0,678) izledi.
 
-<!-- /SONUC:ANA_TEST -->
+**S1.** Hibrit arama anlamsal aramadan (fark +0,066; p = 0,011) daha iyi sıraladı. 60 sorguyla hibrit aramanın BM25'ten (fark +0,008; p = 0,534) farklı sıraladığı gösterilemedi.
 
-<!-- SONUC:ANA_YORUM -->
+**S3.** Yeniden sıralama hibrit aramadan (fark +0,071; p = 0,003) daha iyi sıraladı. Ortanca sorgu süresi hibrit aramada 68 ms, yeniden sıralamayla 8.817 ms oldu.
 
-[Deneyden sonra: sonucun yorumu.]
+**İki eşik.** Kesinlik, duyarlılık ve MRR'nin en yüksek ortalaması iki eşikte de aynı yöntemdedir: hibrit + rerank. Bilinen ilgili ihalesi olmayan sorgu sayısı: geniş eşikte 0, dar eşikte 3. Bu sorgularda ilgili ölçüler bütün yöntemler için 0 sayılır.
 
-<!-- /SONUC:ANA_YORUM -->
+**Tekrar.** Deney ikinci bir bilgisayarda (Apple M4 işlemci ve 16 GB bellek, modeller Apple GPU'sunda) aynı kod, veri, indeks ve puanlarla yeniden çalıştırıldı (`docs/results/tekrar`). Dört yöntemin NDCG@10 ortalaması en çok 0,001 değişti, Tablo 16'daki altı karşılaştırmanın sonucu aynı kaldı. Küçük farkların nedeni BM25'te eşit skor alan ihalelerdir: 60 sorgunun 51'inde ilk 10 ihale arasında eşit skorlular vardır ve bunların kendi aralarındaki sırası işlemciye göre değişebilir. Süre ise donanıma çok bağlıdır: yeniden sıralamanın ortanca süresi ikinci bilgisayarda 1.441 ms oldu.
 
 **Tablo 17.** Sorgu türlerine göre NDCG@10
 
-<!-- SONUC:TUR_TABLO -->
+| Yöntem | Kelime eşleşmeli (20) | Anlamsal, hepsi (20) | Eş anlamlı (10) | Ortak kelimesiz (10) | Koşullu (20) |
+|---|---:|---:|---:|---:|---:|
+| BM25 | 0,861 | 0,506 | 0,690 | 0,323 | 0,840 |
+| Anlamsal | 0,816 | 0,450 | 0,630 | 0,270 | 0,769 |
+| Hibrit (RRF) | 0,867 | 0,522 | 0,684 | 0,361 | 0,843 |
+| Hibrit + rerank | 0,911 | 0,647 | 0,801 | 0,493 | 0,887 |
 
-[Deneyden sonra: sorgu türlerine göre tablo.]
-
-<!-- /SONUC:TUR_TABLO -->
-
-<!-- SONUC:SEKIL_turler results/grafikler/sorgu_turleri.png -->
-
-[Deneyden sonra: grafik.]
-
-<!-- /SONUC:SEKIL_turler -->
+![Sorgu türlerine göre NDCG@10](results/grafikler/sorgu_turleri.png)
 
 **Şekil 4.** Sorgu türlerine göre NDCG@10
 
-<!-- SONUC:TUR_YORUM -->
+**S2.** BM25'in ortalaması kelime eşleşmeli sorgularda 0,861, eş anlamlı sorgularda 0,690, ortak kelimesiz sorgularda 0,323 oldu. Anlamsal aramada aynı değerler sırasıyla 0,816, 0,630 ve 0,270. Hibrit aramanın, iki yöntemden o grupta iyi olanına göre farkı eş anlamlı sorgularda −0,006, ortak kelimesiz sorgularda +0,038 oldu. Bu gruplarda 10'ar sorgu olduğu ve test yapılmadığı için farklar yalnızca eğilim olarak yorumlanır.
 
-[Deneyden sonra: sorgu türlerinin yorumu.]
-
-<!-- /SONUC:TUR_YORUM -->
+Ortak kelimesiz sorguların puanları, aranan ihalenin bulunduğu anlamına gelmez. Sorgu yazılırken düşünülen hedef ihalenin ilk 10'a girdiği sorgu sayısı, eş anlamlı 10 sorguda BM25'te 8, anlamsal aramada 7, hibrit aramada 8 ve hibrit + rerank'te 9 oldu. Ortak kelimesiz 10 sorguda bu sayılar sırasıyla 0, 1, 0 ve 1'dir. Yani bu gruptaki puanlar çoğunlukla hedef dışındaki ihalelerden gelir. Bulunamayan 9 hedef havuza da girmediği için gruptaki NDCG@10 ve duyarlılık olduğundan yüksek çıkabilir (Bölüm 6.1.2).
 
 ### 7.2 RRF sabiti, yeniden sıralama derinliği ve modeli
 
@@ -584,17 +598,14 @@ Bu üç deneme aynı 60 sorguda yapıldığı ve istatistik testi içermediği i
 
 **Tablo 18.** RRF sabitinin (k) etkisi
 
-<!-- SONUC:RRF_TABLO -->
+| k | NDCG@10 | Kesinlik (geniş) | Duyarlılık (geniş) | MRR (geniş) |
+|---|---:|---:|---:|---:|
+| 10 | 0,745 | 0,640 | 0,425 | 0,913 |
+| 30 | 0,746 | 0,655 | 0,439 | 0,921 |
+| **60** | **0,744** | **0,657** | **0,433** | **0,919** |
+| 100 | 0,744 | 0,658 | 0,435 | 0,921 |
 
-[Deneyden sonra: k = 10, 30, 60, 100.]
-
-<!-- /SONUC:RRF_TABLO -->
-
-<!-- SONUC:SEKIL_rrf results/grafikler/rrf_k.png -->
-
-[Deneyden sonra: grafik.]
-
-<!-- /SONUC:SEKIL_rrf -->
+![RRF sabitinin (k) NDCG@10 üzerindeki etkisi](results/grafikler/rrf_k.png)
 
 **Şekil 5.** RRF sabitinin (k) NDCG@10 üzerindeki etkisi
 
@@ -602,17 +613,14 @@ Bu üç deneme aynı 60 sorguda yapıldığı ve istatistik testi içermediği i
 
 **Tablo 19.** Yeniden sıralama derinliğinin etkisi
 
-<!-- SONUC:DERINLIK_TABLO -->
+| Derinlik | NDCG@10 | Kesinlik (geniş) | Duyarlılık (geniş) | MRR (geniş) | Ortanca süre (ms) |
+|---|---:|---:|---:|---:|---:|
+| 10 | 0,765 | 0,657 | 0,433 | 0,926 | 2.933 |
+| 20 | 0,806 | 0,675 | 0,455 | 0,951 | 6.177 |
+| **30** | **0,815** | **0,690** | **0,464** | **0,949** | **8.817** |
+| 50 | 0,814 | 0,688 | 0,472 | 0,940 | 14.177 |
 
-[Deneyden sonra: derinlik 10, 20, 30, 50.]
-
-<!-- /SONUC:DERINLIK_TABLO -->
-
-<!-- SONUC:SEKIL_derinlik results/grafikler/rerank_derinligi.png -->
-
-[Deneyden sonra: grafik.]
-
-<!-- /SONUC:SEKIL_derinlik -->
+![Yeniden sıralanan ihale sayısının NDCG@10'a ve süreye etkisi](results/grafikler/rerank_derinligi.png)
 
 **Şekil 6.** Yeniden sıralanan ihale sayısının NDCG@10'a ve süreye etkisi
 
@@ -620,33 +628,22 @@ Bu üç deneme aynı 60 sorguda yapıldığı ve istatistik testi içermediği i
 
 **Tablo 20.** İki yeniden sıralama modelinin karşılaştırması
 
-<!-- SONUC:MODEL_TABLO -->
+| Model | NDCG@10 | Kesinlik (geniş) | Duyarlılık (geniş) | MRR (geniş) | Ortanca süre (ms) |
+|---|---:|---:|---:|---:|---:|
+| **`bge-reranker-v2-m3`** | **0,815** | **0,690** | **0,464** | **0,949** | **8.817** |
+| `mmarco-mMiniLMv2-L12-H384-v1` | 0,732 | 0,622 | 0,408 | 0,895 | 828 |
 
-[Deneyden sonra: iki modelin sonuçları.]
-
-<!-- /SONUC:MODEL_TABLO -->
-
-<!-- SONUC:SEKIL_model results/grafikler/rerank_modeli.png -->
-
-[Deneyden sonra: grafik.]
-
-<!-- /SONUC:SEKIL_model -->
+![İki yeniden sıralama modelinin NDCG@10 değeri ve sorgu süresi](results/grafikler/rerank_modeli.png)
 
 **Şekil 7.** İki yeniden sıralama modelinin NDCG@10 değeri ve sorgu süresi
 
-<!-- SONUC:AYAR_YORUM -->
-
-[Deneyden sonra: üç denemenin yorumu.]
-
-<!-- /SONUC:AYAR_YORUM -->
+*k* değiştikçe NDCG@10 0,744 ile 0,746 arasında kaldı (en büyük fark 0,002). Derinlik 10'dan 50'ye çıkarken NDCG@10 0,765 değerinden 0,814 değerine, ortanca süre 2.933 ms'den 14.177 ms'ye geldi. İki modelden `bge-reranker-v2-m3` daha yüksek NDCG@10 aldı (0,815; diğeri 0,732) ve daha yavaştır (yaklaşık 10,6 kat).
 
 ### 7.3 Gövdeleme deneyi
 
 Bölüm 4.1.1'deki üç seçenek aynı 60 sorgu ve aynı ilgililik puanlarıyla, hem tek başına BM25'te hem hibrit aramada karşılaştırılır. Hibrit aramada yalnızca BM25 indeksi değişir, anlamsal arama aynı kalır. NDCG@10 farkları ana deneydeki testle sınanır; iki aramadaki üçer ikilinin altı p değeri birlikte düzeltilir.
 
 **Tablo 21.** Gövdeleme seçeneklerinin 60 sorgudaki ortalaması (MRR geniş eşikle)
-
-<!-- SONUC:GOVDE_TABLO -->
 
 | Arama | Gövdeleme | NDCG@10 | Kesinlik@10 | Duyarlılık@10 | MRR@10 |
 |---|---|---:|---:|---:|---:|
@@ -659,11 +656,7 @@ Bölüm 4.1.1'deki üç seçenek aynı 60 sorgu ve aynı ilgililik puanlarıyla,
 
 Kesinlik ve duyarlılık da geniş eşikle verilmiştir. `snowball` satırları ana deneydekiyle aynı ayarlardır; BM25 satırındaki küçük fark (0,737 ve 0,736), iki bilgisayarda eşit puanlı ihalelerin farklı sıralanmasından gelir. Dar eşiğin değerleri `docs/results/govdeleme/summary.csv` dosyasındadır.
 
-<!-- /SONUC:GOVDE_TABLO -->
-
 **Tablo 22.** Gövdeleme seçeneklerinin ikili karşılaştırması (NDCG@10, 60 sorgu, Holm düzeltmeli p)
-
-<!-- SONUC:GOVDE_TEST -->
 
 | Arama | Karşılaştırma (A → B) | Ortalama fark (B − A) | B daha iyi / kötü / aynı | Düzeltilmiş p |
 |---|---|---:|---:|---:|
@@ -674,10 +667,6 @@ Kesinlik ve duyarlılık da geniş eşikle verilmiştir. `snowball` satırları 
 | Hibrit | `none` → `prefix5` | +0,019 | 23 / 20 / 17 | 0,796 |
 | Hibrit | `snowball` → `prefix5` | −0,005 | 18 / 21 / 21 | 0,812 |
 
-<!-- /SONUC:GOVDE_TEST -->
-
-<!-- SONUC:GOVDE_YORUM -->
-
 Tek başına BM25'te `prefix5`, gövdeleme yapılmamasından daha iyi sonuç verdi: NDCG@10 0,690'dan 0,763'e çıktı (fark 0,074, düzeltilmiş p = 0,013). Diğer beş karşılaştırmada 60 sorguyla fark gösterilemedi. `prefix5` ortalamada `snowball`'dan da yüksektir, ancak bu fark da gösterilemedi (p = 0,123).
 
 Hibrit aramada üç seçenek birbirine yakındır ve hiçbir ikili arasında fark gösterilemedi. Gövdelemenin ortalamaya katkısı BM25'tekinden küçüktür. Bunun olası nedeni, BM25'in ek farkı yüzünden kaçırdığı ihalelerin bir kısmını anlamsal aramanın zaten bulmasıdır.
@@ -685,8 +674,6 @@ Hibrit aramada üç seçenek birbirine yakındır ve hiçbir ikili arasında far
 Farkın kaynağı "yazıcı toneri" (q04) sorgusunda açıkça görülür. Gövdeleme yapılmayınca "toneri", ihalelerdeki "TONER" kelimesiyle eşleşmez ve ilk 10'a başlığında toner geçen hiçbir ihale girmez (NDCG@10 0,298). `snowball` "toner" kelimesini eşleştirir ama "yazıcı"yı "yazıç" yaptığı için "YAZICILAR İÇİN TONER ALIMI" başlığını tam yakalayamaz (0,629). `prefix5` iki kelimeyi de eşleştirir (0,958).
 
 Sistemde deneyden önce seçilen `snowball` kullanılmaya devam edildi ve ana deney de onunla yapıldı. `prefix5`'in ona üstünlüğü gösterilemedi; ayrıca aynı 60 sorguya bakarak ayar değiştirmek sonuçları olduğundan iyi gösterebilirdi.
-
-<!-- /SONUC:GOVDE_YORUM -->
 
 ### 7.4 Soru-cevap deneyi
 
@@ -800,22 +787,26 @@ Yorumlar sonuçlara göre seçilmesin diye aşağıdaki kurallar arama deneyleri
 
 | Soru | Cevap |
 |---|---|
-| S1 | <!-- SONUC:S1 -->[Deneyden sonra]<!-- /SONUC:S1 --> |
-| S2 | <!-- SONUC:S2 -->[Deneyden sonra]<!-- /SONUC:S2 --> |
-| S3 | <!-- SONUC:S3 -->[Deneyden sonra]<!-- /SONUC:S3 --> |
-| S4 | <!-- SONUC:S4 -->BM25'te evet: `prefix5`, gövdelemesiz aramaya göre NDCG@10'u 0,690'dan 0,763'e çıkardı (düzeltilmiş p = 0,013). `snowball` ile diğer seçenekler arasında ve hibrit aramada 60 sorguyla fark gösterilemedi.<!-- /SONUC:S4 --> |
+| S1 | Hibrit arama anlamsal aramadan (fark +0,066; p = 0,011) daha iyi sıraladı. 60 sorguyla hibrit aramanın BM25'ten (fark +0,008; p = 0,534) farklı sıraladığı gösterilemedi. |
+| S2 | Eş anlamlı sorgularda BM25 0,690, anlamsal arama 0,630, hibrit arama 0,684 ve hibrit + rerank 0,801. Ortak kelimesiz sorgularda BM25 0,323, anlamsal arama 0,270, hibrit arama 0,361 ve hibrit + rerank 0,493; bu değerler olduğundan yüksek olabilir, çünkü 10 sorgunun 9'unda hedef ihaleyi hiçbir yöntem üst sıralara getiremedi ve bu ihaleler puanlanmadı. Gruplarda 10'ar sorgu olduğu için sonuçlar yalnızca eğilim gösterir. |
+| S3 | Yeniden sıralama hibrit aramadan (fark +0,071; p = 0,003) daha iyi sıraladı. Ortanca sorgu süresi hibrit aramada 68 ms, yeniden sıralamayla 8.817 ms oldu. |
+| S4 | BM25'te evet: `prefix5`, gövdelemesiz aramaya göre NDCG@10'u 0,690'dan 0,763'e çıkardı (düzeltilmiş p = 0,013). `snowball` ile diğer seçenekler arasında ve hibrit aramada 60 sorguyla fark gösterilemedi. |
 | S5 | 20 sorunun 19'u tam doğru cevaplandı (%95 güven aralığı %76–%99). Kaynak gösteren 16 cevabın hepsinde numara, bilginin yazdığı ihaleyi gösteriyor. |
-| S6 | <!-- SONUC:S6 -->[Puanlamadan sonra]<!-- /SONUC:S6 --> |
+| S6 | LLM ile ortak insan puanı arasındaki uyum orta düzeydedir (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77). LLM'in 2 puanı güvenilirdir (33 çiftin 30'unda insan puanı da 2), 1 puanı fazla cömert değildir (33 çiftin 8'inde insan puanı 0). LLM insanlardan daha katıdır: 0 verdiği 33 çiftin 11'inde insan puanı 1 veya 2 oldu. LLM'in bir üye kadar tutarlı olduğu söylenemez. |
 
 ### 8.2 Yöntemlerin zayıf kaldığı yerler
 
-<!-- SONUC:ORNEKLER -->
+Hibrit arama her sorguda kazandırmaz. NDCG@10 değeri 60 sorgunun 14 tanesinde hem BM25'i hem anlamsal aramayı geçti, 11 tanesinde ikisinden iyi olanla aynı kaldı, 35 tanesinde iyi olanın altına indi.
 
-[Deneyden sonra: hibrit aramanın tek yöntemden kötü kaldığı bir sorgu ve hiçbir yöntemin iyi sonuç vermediği bir sorgu, nedenleriyle.]
+**Birleştirmenin kaybettirdiği sorgu.** "kesintisiz güç kaynağı batarya alımı" (q29) sorgusunda NDCG@10 BM25'te 0,751, hibrit aramada 0,441 oldu. BM25, adında "kesintisiz güç kaynağı" geçen üç ihaleyi ilk üç sıraya koydu. Anlamsal arama aynı ihaleleri ancak 50. sıradan sonra getirdi. RRF iki listeye eşit ağırlık verdiği için iki listede de üst sıralarda olan ilgisiz ihaleler öne geçti: birinci sıraya bir kesim makinesi alımı çıktı, doğru ihaleler 4, 5 ve 7. sıraya düştü. Yeniden sıralama üçünü yeniden ilk üç sıraya taşıdı (NDCG@10 0,823).
 
-<!-- /SONUC:ORNEKLER -->
+**Hiçbir yöntemin iyi sıralayamadığı sorgu.** "bilgisayar virüs koruma programı lisansı" (q09) sorgusunda en yüksek NDCG@10 değeri 0,241 oldu. Veride "kurumsal antivirüs yazılımı lisans ve destek paketi" adlı altı ihale vardır. BM25 hiçbirini bulamadı: "virüs" ile "antivirüs" farklı terimlerdir, Snowball da "lisansı" kelimesini "lisans" yapamaz. Anlamsal arama altısını 12 ile 52. sıralar arasında getirdi. Tek listede yer aldıkları için birleştirmede hepsi ilk 30'un dışında kaldı ve yeniden sıralama onları hiç görmedi. `prefix5` seçeneğinde "lisans" ve "lisansı" aynı terime dönüştüğü için BM25 altısını da ilk 30'da bulur.
 
-Soru-cevap deneyindeki tek yanlış cevap, birleştirmenin her zaman kazandırmadığını gösterir (Bölüm 7.4). "Başıboş köpeklerin toplanması" sorusunda anlamsal arama, üç doğru ihaleden ikisini ilk iki sıraya koydu. Bunlardan birinci sıradaki ihalenin soruyla ortak kelimesi olmadığı için BM25 onu hiç bulamadı ve ihale birleştirmede 12. sıraya düştü. Yeniden sıralamadan sonra ilk beşte yalnızca bir doğru ihale kaldı.
+**Bütün yöntemlerin kaçırdığı ihaleler.** Ortak kelimesiz 10 sorgunun 9'unda hedef ihale hiçbir yöntemin ilk 10 sonucuna girmedi. Ortak kelime olmadığı için BM25 bu ihaleleri bulamaz. Anlamsal arama da onları 46. ile 1.176. sıralar arasında bıraktı. Dört yöntemin de 0 aldığı tek sorgu olan "cenazeler için sentetik sanduka" (q30) bunlardan biridir. Veride bu sorguya uyan üç "Polyester Tabut Alımı" ihalesi vardır; anlamsal arama üçünü de 300. sıradan sonraya koydu. Metinler küçük harfle verildiğinde aynı ihaleler 22 ile 35. sıralar arasına çıktı (aşağıdaki ek deneme). Benzer biçimde q29 sorgusuna uyan "KGK Cihazları İçin Akü Alımı" ihalesini hiçbir yöntem üst sıralara getiremedi, çünkü KGK kesintisiz güç kaynağının kısaltmasıdır. Bu ihaleler havuza girmediği için puanlanmadı. Bu yüzden gerçek NDCG ve duyarlılık ölçülenden düşük olabilir (Tablo 28).
+
+**Büyük harfin etkisi.** Üç örnekte de anlamsal arama doğru ihaleleri gerilerde bıraktı. Bunun bir nedeni yazım biçimidir: ihalelerin %87'sinin başlığı büyük harflidir ve E5 bu metinleri olduğu gibi okur. Model büyük harfli Türkçe kelimeleri daha çok parçaya böler: "KESİNTİSİZ GÜÇ KAYNAĞI ALIMI" 13, küçük harfli hali 7 parçadır. Ana deneyden sonra yapılan ek denemede metinler E5'e küçük harfle verildi. NDCG@10 anlamsal aramada 0,678'den 0,779'a, hibrit aramada 0,744'ten 0,772'ye çıktı; hibrit + rerank'te belirgin bir kazanç görülmedi. Yukarıdaki 9 hedef ihalenin 3'ü de anlamsal aramanın ilk 10 sonucuna girdi. Yeni listelerdeki puanlanmamış ihaleler, bu 3 ihale dahil, ilgisiz sayıldığı için bu değerler yaklaşıktır. Ana sonuçlar bu denemeye göre değiştirilmedi.
+
+Birleştirmede benzer bir kayıp, soru-cevap deneyindeki tek yanlış cevapta da görülür (Bölüm 7.4). "Başıboş köpeklerin toplanması" sorusunda anlamsal arama, üç doğru ihaleden ikisini ilk iki sıraya koydu. Bunlardan birinci sıradaki ihalenin soruyla ortak kelimesi olmadığı için BM25 onu hiç bulamadı ve ihale birleştirmede 12. sıraya düştü. Yeniden sıralamadan sonra ilk beşte yalnızca bir doğru ihale kaldı.
 
 ### 8.3 Sonuçların geçerliliği
 
@@ -823,23 +814,34 @@ Soru-cevap deneyindeki tek yanlış cevap, birleştirmenin her zaman kazandırma
 
 | Sınır | Sonucu nasıl etkileyebilir? | Alınan önlem |
 |---|---|---|
-| İlgililik puanlarını LLM verir | Model hep aynı yönde yanılırsa bir yöntemi olduğundan iyi gösterebilir | 99 çifti üç kişi modelin puanını görmeden puanlar; ikili ölçüler iki eşikle hesaplanır (6.1, 6.3) |
-| Yalnızca havuzdaki ihaleler puanlanır | Hiçbir yöntemin bulamadığı ilgili ihaleler bilinmez, duyarlılık olduğundan yüksek çıkabilir | Havuz 18 arama ayarından kurulur; ölçülen sonuçlarda puansız ihale kalırsa kod sonuç yazmaz (6.1, 6.2) |
+| İlgililik puanlarını LLM verir | Model insanlardan daha katı puanladı; bu, BM25'i olduğundan biraz kötü göstermiş olabilir | 99 çifti üç kişi puanladı; biri yapay zekâ değerlendirmesini önceden gördüğü için uyum onsuz da hesaplandı; ikili ölçüler iki eşikle verildi (6.1, 6.3) |
+| Yalnızca havuzdaki ihaleler puanlanır | Hiçbir yöntemin bulamadığı ilgili ihaleler bilinmez, NDCG ve duyarlılık olduğundan yüksek çıkabilir; ortak kelimesiz 10 sorgunun 9'unda hedef ihale havuzda yoktur | Havuz 18 arama ayarından kurulur; ölçülen sonuçlarda puansız ihale kalırsa kod sonuç yazmaz; hedefin bulunup bulunmadığı ayrıca sayılır (6.1, 6.2, 7.1) |
 | 60 sorgu var, iki alt grupta 10'ar sorgu | Küçük farklar gösterilemeyebilir, alt gruplardaki farklar rastlantı olabilir | Yöntemler aynı sorgularda eşleştirilmiş testle karşılaştırılır; alt gruplar yalnızca eğilim olarak yorumlanır (6.2) |
 | Sorguları ekip üyeleri ve yapay zekâ aracı hazırladı | Gerçek kullanıcıların aramalarını temsil etmeyebilir | Sorguların arama sonuçlarına bakılmadan yazılması kararlaştırıldı, sorgular puanlamadan önce donduruldu (6.1) |
 | Farklı ayarlar da aynı 60 sorguda denenir | En iyi görünen ayar o sorgulara özgü olabilir | Ana karşılaştırma önceden belirlenen ayarlarla yapılır (RRF sabiti 60, derinlik 30); diğer denemeler keşif sayılır (7.2) |
+| Yeniden sıralama yalnızca hibrit aramadan sonra denendi | Birleştirme yapılmadan, yalnızca anlamsal aramanın yeniden sıralanmasının nasıl sonuç vereceği bilinmiyor | Yeniden sıralamanın katkısı yalnızca hibrit aramaya göre yorumlanır (7.1) |
 | Soru-cevap deneyinde 20 soru ve tek değerlendiren var | Gerçek başarı %76 kadar düşük olabilir | Güven aralığı verildi; sorular, doğru cevaplar ve puanlama kuralı deneyden önce kaydedildi (7.4) |
+| İhale başlıklarının %87'si büyük harflidir; E5 ve yeniden sıralama modeli metni olduğu gibi okur | Anlamsal ve hibrit aramanın sonuçları olabileceğinden düşük çıkabilir | Etkisi ek denemeyle ölçüldü; ana deney, sonuçlar görüldükten sonra değiştirilmedi (8.2) |
 | Veri tek belediyenin kısa kayıtlarıdır | Başka kurumlara ve uzun ihale metinlerine genellenemez | Sonuçlar bu kapsamla sınırlı yorumlanır (2) |
 
 ## 9. Sonuç
 
-Bu çalışmada, 2.262 İzmir ihalesinde dört yöntemle arama yapan, yöntemleri yan yana gösteren ve soruları kaynak göstererek cevaplayan bir sistem kuruldu. <!-- SONUC:SONUC_ARAMA -->[Deneyden sonra: S1, S2 ve S3'ün cevabı; hangi yöntemin hangi durumda önerildiği.]<!-- /SONUC:SONUC_ARAMA --> Soru-cevap bölümü 20 soruluk deneyde 19 soruyu tam doğru cevapladı ve bilgi veride yokken uydurma yapmadı. <!-- SONUC:SONUC_UYUM -->[Puanlamadan sonra: sonuçlara ne kadar güvenilebileceği.]<!-- /SONUC:SONUC_UYUM -->
+Bu çalışmada, 2.262 İzmir ihalesinde dört yöntemle arama yapan, yöntemleri yan yana gösteren ve soruları kaynak göstererek cevaplayan bir sistem kuruldu. En yüksek ortalama NDCG@10 değerini hibrit + rerank aldı (0,815); onu hibrit arama (0,744), BM25 (0,736) ve anlamsal arama (0,678) izledi. Hibrit arama anlamsal aramadan (fark +0,066; p = 0,011) daha iyi sıraladı. 60 sorguyla hibrit aramanın BM25'ten (fark +0,008; p = 0,534) farklı sıraladığı gösterilemedi. Yeniden sıralama hibrit aramadan (fark +0,071; p = 0,003) daha iyi sıraladı. Ortanca sorgu süresi hibrit aramada 68 ms, yeniden sıralamayla 8.817 ms oldu. Sorguyla hiç ortak kelimesi olmayan ihalelerde ise yöntemlerin hepsi zayıf kaldı: 10 sorgunun 9'unda hiçbiri hedef ihaleyi ilk 10'a getiremedi.
+
+Sıralamanın kalitesi önemliyse hibrit + rerank önerilir; karşılığında her sorguda daha uzun beklenir. Sonucun hemen gelmesi gerekiyorsa BM25 veya hibrit arama kullanılabilir. BM25 en hızlı yöntemdir ve yapay zekâ modeli gerektirmez. Anlamsal aramanın tek başına kullanılması önerilmez, çünkü hibrit arama buna yakın bir sürede daha iyi sıralar.
+
+Soru-cevap bölümü 20 soruluk deneyde 19 soruyu tam doğru cevapladı ve bilgi veride yokken uydurma yapmadı.
+
+Arama yöntemlerinin karşılaştırması, bir dil modelinin verdiği ilgililik puanlarına dayanır. 99 çiftte modelin üç kişinin ortak puanıyla uyumu orta düzeyde çıktı (kappa 0,47; ağırlıklı kappa 0,65; %95 güven aralığı 0,51–0,77). Modelin 2 puanı güvenilirdir, ama model insanlardan daha katıdır: 0 verdiği 33 çiftin 11'inde insan puanı 1 veya 2 oldu. Önceden yazılan ölçütlere göre bu puanlar yöntemleri karşılaştırmak için kullanılabilir, duyarlılık değerleri ise kesin sayılmamalıdır.
 
 Çalışma şu yönlerde geliştirilebilir:
 
 - **Veri:** Başka kurumların ihaleleri ve şartname metinleri eklenerek sonuçların orada da geçerli olup olmadığı görülebilir.
 - **Sorgular:** Gerçek kullanıcı aramalarından daha büyük bir test seti kurulabilir.
-- **Birleştirme:** RRF, iki yönteme her sorguda eşit ağırlık verir. Sorgudaki kelimeler veride az geçiyorsa anlamsal aramaya daha çok ağırlık vermek denenebilir.
+- **Puanlama:** Daha çok çift, sistemi geliştirmeyen kişilerce kör olarak puanlanabilir. Yönergeye koşula uymayan ihaleler için örnekler eklenebilir (Bölüm 6.3.4).
+- **Metin hazırlığı:** İhale metinleri E5'e küçük harfle verilebilir. Ek denemede bu, anlamsal aramanın NDCG@10 ortalamasını 0,678'den 0,779'a çıkardı (Bölüm 8.2). Kesin sonuç için havuz ve puanlar yeni indeksle yeniden hazırlanmalı, yöntemler baştan karşılaştırılmalıdır.
+- **Sorgu genişletme:** "KGK" gibi kısaltmaları ve "sanduka" ile "tabut" gibi eş anlamlıları sorguya ekleyen küçük bir sözlük denenebilir (Bölüm 8.2).
+- **Birleştirme:** RRF, iki yönteme her sorguda eşit ağırlık verir. Sorgudaki kelimeler veride az geçiyorsa anlamsal aramaya daha çok ağırlık vermek denenebilir. Yalnızca anlamsal aramanın sonuçları da yeniden sıralanırsa birleştirmenin katkısı ayrıca ölçülebilir.
 - **Modeller:** E5 ve yeniden sıralama modeli Türkçe ihale metinleriyle eğitilebilir.
 - **Soru-cevap:** Cevaptaki bilginin gösterilen ihalede gerçekten yazıp yazmadığı kodla denetlenebilir. "Kaç ihale yapıldı?" gibi soruların cevabı dil modeline yazdırılmak yerine doğrudan veriden sayılabilir.
 
@@ -849,17 +851,17 @@ Bu çalışmada, 2.262 İzmir ihalesinde dört yöntemle arama yapan, yöntemler
 
 | Üye | Yaptığı işler |
 |---|---|
-| Enes Gülenç | [Enes yazacak] |
-| Hikmet Özdemir | [Hikmet yazacak] |
-| Efe Dizici | **Modül:** kaynak gösteren soru-cevap, API, arayüzün ortak iskeleti ve soru-cevap ekranı. **Değerlendirme:** insan-LLM uyumu ve sonuç grafikleri, RAG deneyinin yürütülmesi ve 20 cevabın elle puanlanması. **Test verisi:** q41–q60 sorguları ve 20 RAG sorusu, <!-- SONUC:PUANLAMA -->[99 çiftin puanlanması]<!-- /SONUC:PUANLAMA -->. **Belgeler:** README'nin bir bölümü; raporun mimari, soru-cevap, RAG deneyi ve insan-LLM uyumu bölümleri, ortak bölümlerin ilk taslağı; sunumun soru-cevap, API ve arayüz bölümü. **İnceleme:** Hikmet'in dört, Enes'in iki PR'ının incelenip onaylanması (PR 2, 5, 13, 14, 23, 25). Önerileri üzerine arama ayarları ortak ayar dosyasına taşındı, arama ekranındaki yöntem adı karşılaştırma ekranıyla eşleştirildi ve q32 sorgusu düzeltildi. |
+| Enes Gülenç | **Modül:** İzmir verisinin indirilmesi ve hazırlanması, Türkçe ön işleme, BM25. **Arayüz:** arama ekranı. **Değerlendirme:** havuzlama, LLM ile puanlama ve kör puanlama dosyalarının kodu, gövdeleme deneyi. **Test verisi:** q01–q20 sorguları, 99 çiftin kör puanlanması. **Belgeler:** raporun veri seti, BM25, test seti ve gövdeleme bölümleri. **İnceleme:** Efe'nin PR'larının incelenip onaylanması (PR 6–9, 12, 15, 17, 19–22, 24, 26, 27). |
+| Hikmet Özdemir | **Modül:** E5 ve FAISS ile anlamsal erişim, RRF, cross-encoder ile yeniden sıralama, dört modlu arama motoru. **Arayüz:** dört yöntemi yan yana gösteren karşılaştırma ekranı. **Değerlendirme:** P@10, R@10, NDCG@10 ve MRR; ana yöntem karşılaştırması, Wilcoxon ve Holm testleri, RRF k, yeniden sıralama derinliği ve model deneylerinin kodu; tek koşuda iki eşik, rapor tabloları ve veri/indeks doğrulama. **Test verisi:** q21–q40 sorguları, 99 çiftin puanlanması. **Belgeler:** anlamsal ve hibrit yöntem ile değerlendirme bölümlerinin rapor taslağı, deney çalıştırma adımları. **İnceleme:** Enes'in BM25, veri, etiketleme, gövdeleme ve sorgu PR'ları ile Efe'nin rapor ve Windows kurulumu PR'ları (PR 3, 4, 10, 11, 16, 18, 24, 26, 29). |
+| Efe Dizici | **Modül:** kaynak gösteren soru-cevap, API, arayüzün ortak iskeleti ve soru-cevap ekranı. **Değerlendirme:** insan-LLM uyumu ve sonuç grafikleri, LLM ile puanlamanın çalıştırılması, büyük harf denemesi, RAG deneyinin yürütülmesi ve 20 cevabın elle puanlanması. **Test verisi:** q41–q60 sorguları ve 20 RAG sorusu, 99 çiftin kör puanlanması. **Belgeler:** README'nin bir bölümü; raporun mimari, soru-cevap, RAG deneyi ve insan-LLM uyumu bölümleri, ortak bölümlerin ilk taslağı. **İnceleme:** Hikmet'in altı, Enes'in iki PR'ının incelenip onaylanması (PR 2, 5, 13, 14, 23, 25, 28, 30). Önerileri üzerine arama ayarları ortak ayar dosyasına taşındı, arama ekranındaki yöntem adı karşılaştırma ekranıyla eşleştirildi ve q32 sorgusu düzeltildi. |
 
 ### Yapay zekâ kullanımı
 
 Projede yapay zekâdan yardım alındı. Her üye kendi işinde nasıl yararlandığını yazar:
 
-- **Enes:** [Enes yazacak]
-- **Hikmet:** [Hikmet yazacak]
-- **Efe:** Modüllerini geliştirirken ve rapor bölümlerini yazarken yapay zekâdan yardım aldı. Yapay zekâ kod ve metin taslaklarına, hata ayıklamaya, kontrollere ve PR incelemelerine katkıda bulundu; önerilerden hangilerinin kullanılacağına Efe karar verdi. Sistemi kendi bilgisayarında kurdu, testleri çalıştırdı, RAG deneyini yürüttü ve 20 cevabı elle puanladı. Test sorgularını ve RAG sorularını onayladı, ekip arkadaşlarının altı PR'ını inceledi ve kendi işini PR'larla ekip incelemesine sundu.
+- **Enes:** Kod, test ve rapor taslaklarının hazırlanmasında, hata ayıklamada ve PR incelemelerinde yapay zekâ aracından (Claude) yoğun biçimde yararlandı. q01–q20 adaylarını araç önerdi, Enes seçip onayladı.
+- **Hikmet:** Modül geliştirme, test senaryoları, sorgu adayları, metin taslağı ve kod incelemesinde yapay zekâ desteği kullandı. Gerçek ölçümler ve etiketler hazır olmadan sonuç üretmedi. 99 çifti kendisi puanladı; puanlamadan önce bir yapay zekâ değerlendirmesini görmüştü (Bölüm 6.1.4).
+- **Efe:** Modüllerini geliştirirken ve rapor bölümlerini yazarken yapay zekâdan yardım aldı. Yapay zekâ kod ve metin taslaklarına, hata ayıklamaya, kontrollere ve PR incelemelerine katkıda bulundu; önerilerden hangilerinin kullanılacağına Efe karar verdi. Sistemi kendi bilgisayarında kurdu, testleri çalıştırdı, RAG deneyini yürüttü ve 20 cevabı elle puanladı. Test sorgularını ve RAG sorularını onayladı, ekip arkadaşlarının sekiz PR'ını inceledi ve kendi işini PR'larla ekip incelemesine sundu.
 
 Bunun dışında iki dil modeli sistemin parçasıdır: `gemma3:12b` ilgililik puanlarını verir, `qwen3:8b` soruları cevaplar.
 
