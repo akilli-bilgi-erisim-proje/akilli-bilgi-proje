@@ -101,7 +101,7 @@ backend/eval         etiketleme, metrikler, deneyler, insan-LLM uyumu
 frontend             React arayüzü
 data/processed       nihai veri
 data/qrels           test sorguları ve puanlar
-docs                 veri biçimi ve rapor taslakları
+docs                 teknik rapor (RAPOR.md), veri biçimi ve deney sonuçları
 tests                Python testleri
 ```
 
@@ -142,6 +142,19 @@ uv run python -m backend.eval.plots --run-dir <deney klasörü>    # rapordaki s
 
 Uyum için `qrels.json` ve üç kişinin doldurduğu puan dosyaları, grafikler için `run_experiments` çıktısının klasörü gerekir.
 Sonuçlar `docs/results` klasörüne yazılır. Eksik veya geliştirme verisiyle yapılmış bir deneyden grafik çizilmez.
+
+## RAG deneyi
+
+Soru-cevap bölümünün 20 soruya verdiği cevaplar ve elle verilen puanlar `docs/results/rag_answers.json` dosyasındadır.
+
+```bash
+uv run python -m backend.eval.rag_experiment summary                        # kayıtlı puanlardan rapordaki tabloyu yazdırır
+uv run python -m backend.eval.rag_experiment run --output <yeni dosya>      # 20 soruyu sisteme yeniden sorar
+uv run python -m backend.eval.rag_experiment grade --output <yeni dosya>    # yeni cevapları tek tek gösterip puanlatır
+```
+
+`run` için Ollama açık, iki indeks de kurulmuş olmalıdır. Puanlar silinmesin diye var olan dosyanın üzerine yazılmaz, bu yüzden `--output` ile yeni bir ad verilir.
+Puanlama kuralı `backend/eval/rag_experiment.py` dosyasının başında yazar.
 
 ## Testler
 
