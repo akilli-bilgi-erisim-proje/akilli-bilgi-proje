@@ -375,7 +375,7 @@ Havuzdaki ihaleler numaralarına göre sıralanır; hangi yöntemin hangi sırad
 | 1 | 661 | %27 |
 | 0 | 1.418 | %58 |
 
-Ortak kelimesiz 10 sorgunun 9'unda, sorgu yazılırken düşünülen hedef ihale havuza hiç girmedi: 18 ayarın hiçbiri onu havuza alınan üst sıralarda getirmedi. Eş anlamlı 10 sorgunun hedeflerinin hepsi havuzdadır. Bunun indeks hatası olmadığı ayrıca denetlendi: tek başına anlamsal arama bu 9 hedefi 46. ile 1.176. sıralar arasına koyuyor. Aynı konudaki başka ihaleler bulunmuş olabilir (örneğin "oftalmoloji cihazı" aramasında başka bir göz muayene üniti ihalesi), ama 9 hedefin kendisi puansız kaldığı için ölçülere yansımaz. Bu yüzden ortak kelimesiz sorgulardaki NDCG ve duyarlılık değerleri olduğundan yüksek çıkabilir ve asıl hedefin bulunduğu biçiminde yorumlanmamalıdır. Havuz, sonuçlar görüldükten sonra değiştirilmedi. Ayrıca 3 sorguda (q12, q13, q30) havuzdaki hiçbir ihale 2 almadı; dar eşikte bu sorguların kesinlik, duyarlılık ve MRR değeri 0 sayılır.
+Ortak kelimesiz 10 sorgunun 9'unda, sorgu yazılırken düşünülen hedef ihale havuza hiç girmedi: 18 ayarın hiçbiri onu havuza alınan üst sıralarda getirmedi. Eş anlamlı 10 sorgunun hedeflerinin hepsi havuzdadır. Bunun indeks hatası olmadığı ayrıca denetlendi: tek başına anlamsal arama bu 9 hedefi 46. ile 1.176. sıralar arasına koyuyor. Aynı konudaki başka ihaleler bulunmuş olabilir (örneğin "oftalmoloji cihazı" aramasında başka bir göz muayene üniti ihalesi), ama 9 hedefin kendisi puansız kaldığı için ölçülere yansımaz. Bu yüzden ortak kelimesiz sorgulardaki NDCG ve duyarlılık değerleri olduğundan yüksek çıkabilir ve asıl hedefin bulunduğu biçiminde yorumlanmamalıdır. Yukarıdaki iki çift dışında havuz, sonuçlar görüldükten sonra değiştirilmedi. Ayrıca 3 sorguda (q12, q13, q30) havuzdaki hiçbir ihale 2 almadı; dar eşikte bu sorguların kesinlik, duyarlılık ve MRR değeri 0 sayılır.
 
 <!-- /SONUC:HAVUZ -->
 
@@ -682,7 +682,7 @@ Tek başına BM25'te `prefix5`, gövdeleme yapılmamasından daha iyi sonuç ver
 
 Hibrit aramada üç seçenek birbirine yakındır ve hiçbir ikili arasında fark gösterilemedi. Gövdelemenin ortalamaya katkısı BM25'tekinden küçüktür. Bunun olası nedeni, BM25'in ek farkı yüzünden kaçırdığı ihalelerin bir kısmını anlamsal aramanın zaten bulmasıdır.
 
-Farkın kaynağı "yazıcı toneri" (q04) sorgusunda açıkça görülür. Gövdeleme yapılmayınca "toneri", ihalelerdeki "TONER" kelimesiyle eşleşmez ve ilk 10'a hiçbir toner ihalesi girmez (NDCG@10 0,298). `snowball` "toner" kelimesini eşleştirir ama "yazıcı"yı "yazıç" yaptığı için "YAZICILAR İÇİN TONER ALIMI" başlığını tam yakalayamaz (0,628). `prefix5` iki kelimeyi de eşleştirir (0,957).
+Farkın kaynağı "yazıcı toneri" (q04) sorgusunda açıkça görülür. Gövdeleme yapılmayınca "toneri", ihalelerdeki "TONER" kelimesiyle eşleşmez ve ilk 10'a hiçbir toner ihalesi girmez (NDCG@10 0,298). `snowball` "toner" kelimesini eşleştirir ama "yazıcı"yı "yazıç" yaptığı için "YAZICILAR İÇİN TONER ALIMI" başlığını tam yakalayamaz (0,629). `prefix5` iki kelimeyi de eşleştirir (0,958).
 
 Sistemde deneyden önce seçilen `snowball` kullanılmaya devam edildi ve ana deney de onunla yapıldı. `prefix5`'in ona üstünlüğü gösterilemedi; ayrıca aynı 60 sorguya bakarak ayar değiştirmek sonuçları olduğundan iyi gösterebilirdi.
 
