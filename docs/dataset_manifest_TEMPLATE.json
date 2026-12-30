@@ -1,9 +1,0 @@
-{
-  "dataset_id": "[onaylanacak veri sürümü]",
-  "purpose": "development",
-  "decision_status": "pending",
-  "source_description": "[kaynağın açıklaması]",
-  "permission_basis": "[kullanım dayanağı ve ekip doğrulaması]",
-  "docs_sha256": "[docs.jsonl dosya SHA-256]",
-  "chunks_sha256": "[chunks.jsonl dosya SHA-256]"
-}

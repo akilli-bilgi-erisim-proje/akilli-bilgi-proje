@@ -26,7 +26,7 @@ function ResultCard({ row, selected, toggle }: {
       </dl>
       {row.passage && <details className="ta-passage"><summary>İlgili metin parçası</summary><p>{row.passage}</p></details>}
       <div className="ta-result-footer">
-        <span>İlan {row.doc_id}</span>
+        <span>İhale {row.doc_id}</span>
         {link && <a href={link} target="_blank" rel="noopener noreferrer">Kaynak sayfası</a>}
         <button type="button" onClick={toggle} aria-pressed={selected}>
           {selected ? "Vurguyu kaldır" : "Diğer yöntemlerde göster"}
@@ -44,7 +44,7 @@ function MethodColumn({ method, data, selectedId, select, development }: {
     <section className="ta-method" aria-label={method.title}>
       <header className="ta-method-header">
         <div><h2>{method.title}</h2><p>{method.subtitle}</p></div>
-        <div className="ta-timing"><strong>{development ? "Örnek" : ms(data.timings.total_ms)}</strong><span>{data.results.length} ilan</span></div>
+        <div className="ta-timing"><strong>{development ? "Örnek" : ms(data.timings.total_ms)}</strong><span>{data.results.length} ihale</span></div>
       </header>
       {data.results.length ? (
         <div className="ta-result-list">
@@ -116,7 +116,7 @@ export default function ComparePage({ loadComparison, initialData, attribution, 
     <main className="ta-compare" aria-busy={busy}>
       <header className="ta-page-heading">
         <h1>Arama yöntemlerini karşılaştır</h1>
-        <p>Aynı sorgunun dört yöntemle sıralanan ilanlarını inceleyin.</p>
+        <p>Aynı sorgu için dört yöntemle sıralanan ihaleleri inceleyin.</p>
       </header>
       <form className="ta-form" onSubmit={submit}>
         <label className="ta-query">İhale sorgusu
@@ -135,7 +135,7 @@ export default function ComparePage({ loadComparison, initialData, attribution, 
       {data && <>
         <div className="ta-overview">
           <div><strong>{data.query}</strong>{(sample || developmentMode) && <p>Geliştirme verisi — nihai deney sonucu değildir.</p>}</div>
-          <p>Dört yöntemde ortak ilan: <strong>{commonDocumentCount(data)}</strong></p>
+          <p>Dört yöntemde ortak ihale: <strong>{commonDocumentCount(data)}</strong></p>
         </div>
         <p className="ta-note">Skor ölçekleri farklı olduğundan yöntem sıraları gösterilir.</p>
         <div className="ta-scroll" tabIndex={0} aria-label="Dört yöntem yan yana">

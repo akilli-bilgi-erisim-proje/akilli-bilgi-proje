@@ -1,7 +1,7 @@
 """Reproducible, document-level TenderAI retrieval experiments.
 
 Run only on the frozen corpus and judgments. The development sample is not
-an experimental dataset. See docs/hikmet_current.md for the input contract.
+an experimental dataset. See docs/VERI-FORMATI.md for the input contract.
 """
 from __future__ import annotations
 
@@ -227,6 +227,39 @@ def run_suite(engine_factory: Callable, variants, queries, qrels, **options):
     return rows, summarize(rows), paired_wilcoxon(rows)
 
 
+
+def rescore_rankings(rows, qrels, *, k=10, mrr_cutoff=10, threshold=2):
+    """Recalculate threshold-dependent metrics without executing retrieval again."""
+    if threshold not in (1, 2) or isinstance(threshold, bool):
+        raise ValueError("threshold must be 1 or 2")
+    if not rows:
+        raise ValueError("missing rankings")
+    # Report every missing query/document pair in one failure. Do not publish
+    # partial metric tables and do not make the team repeat retrieval just to
+    # discover which judgments are missing.
+    missing = {}
+    for row in rows:
+        qid = row["qid"]
+        for doc in row["ranking"][:max(k, 10, mrr_cutoff)]:
+            if doc not in qrels[qid]:
+                missing.setdefault((qid, doc), set()).add(row["name"])
+    if missing:
+        details = "\n".join(
+            f"- {qid}/{doc}: {', '.join(sorted(variants))}"
+            for (qid, doc), variants in sorted(missing.items())
+        )
+        raise ValueError(f"unjudged results ({len(missing)} query/document pairs):\n{details}")
+    result = []
+    for row in rows:
+        judgments = qrels[row["qid"]]
+        ranking = row["ranking"]
+        metrics = evaluate_query(ranking, judgments, k=k, threshold=threshold,
+                                 mrr_cutoff=mrr_cutoff)
+        result.append({**row, **asdict(metrics),
+                       "known_relevant": sum(g >= threshold for g in judgments.values())})
+    return result
+
+
 def _sha(path):
     path = Path(path)
     h = sha256()
@@ -278,6 +311,8 @@ def main():
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--mrr-cutoff", type=int, default=10)
     parser.add_argument("--threshold", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--both-thresholds", action="store_true",
+                        help="retrieve once; save separate threshold_1 and threshold_2 outputs")
     parser.add_argument("--rrf-k", type=int, default=config.RRF_K)
     parser.add_argument("--rerank-depth", type=int, default=config.RERANK_DEPTH)
     parser.add_argument("--rrf-values", type=int, nargs="+", default=[10,30,60,100])
@@ -285,6 +320,8 @@ def main():
     parser.add_argument("--reranker", action="append", help="MODEL@REVISION; repeat for model ablation, first is baseline")
     parser.add_argument("--repeats", type=int, default=1)
     args = parser.parse_args()
+    if args.both_thresholds and args.threshold != 1:
+        parser.error("--both-thresholds starts with threshold 1")
     if args.output_dir.exists():
         parser.error("output-dir must not exist; avoid mixing experiment runs")
     models = tuple(_model_arg(x) for x in (args.reranker or [DEFAULT_MODEL, ALTERNATE_RERANKER]))
@@ -328,6 +365,9 @@ def main():
     rows, summary, tests = run_suite(factory, variants, queries, qrels, k=args.k,
                                     mrr_cutoff=args.mrr_cutoff, threshold=args.threshold,
                                     repeats=args.repeats)
+    strict_rows = None
+    if args.both_thresholds:
+        strict_rows = rescore_rankings(rows, qrels, k=args.k, mrr_cutoff=args.mrr_cutoff)
     if hashes != {key: _sha(path) for key, path in input_paths.items()}:
         raise RuntimeError("experiment inputs changed during execution; discard results and rerun")
     meta = {
@@ -346,13 +386,26 @@ def main():
         "processor": platform.processor(), "packages": _packages(),
         "unpinned_model_revision": not dense.revision or any(not r for _, r in models),
     }
+    def save_run(out, run_rows, run_summary, run_tests, run_meta):
+        out.mkdir(parents=True, exist_ok=False)
+        _write_csv(out / "per_query.csv", run_rows)
+        _write_csv(out / "summary.csv", run_summary)
+        _write_csv(out / "wilcoxon.csv", run_tests)
+        (out / "run_metadata.json").write_text(json.dumps(run_meta, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Saved {len(run_rows)} per-query rows to {out}")
+
     out = args.output_dir
-    out.mkdir(parents=True, exist_ok=False)
-    _write_csv(out / "per_query.csv", rows)
-    _write_csv(out / "summary.csv", summary)
-    _write_csv(out / "wilcoxon.csv", tests)
-    (out / "run_metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Saved {len(rows)} per-query rows to {out}")
+    if strict_rows is None:
+        save_run(out, rows, summary, tests, meta)
+    else:
+        strict_summary, strict_tests = summarize(strict_rows), paired_wilcoxon(strict_rows)
+        if strict_tests != tests:
+            raise RuntimeError("graded NDCG significance must not depend on threshold")
+        out.mkdir(parents=True, exist_ok=False)
+        shared = {"ranking_measurement": "same measured rankings and latency for both thresholds"}
+        save_run(out / "threshold_1", rows, summary, tests, {**meta, **shared})
+        save_run(out / "threshold_2", strict_rows, strict_summary, strict_tests,
+                 {**meta, **shared, "binary_relevance_threshold": 2})
 
 
 if __name__ == "__main__":
