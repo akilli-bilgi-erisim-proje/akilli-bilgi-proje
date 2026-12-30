@@ -1,7 +1,7 @@
 """Reproducible, document-level TenderAI retrieval experiments.
 
 Run only on the frozen corpus and judgments. The development sample is not
-an experimental dataset. See docs/hikmet_current.md for the input contract.
+an experimental dataset. See docs/VERI-FORMATI.md for the input contract.
 """
 from __future__ import annotations
 
@@ -234,13 +234,25 @@ def rescore_rankings(rows, qrels, *, k=10, mrr_cutoff=10, threshold=2):
         raise ValueError("threshold must be 1 or 2")
     if not rows:
         raise ValueError("missing rankings")
+    # Report every missing query/document pair in one failure. Do not publish
+    # partial metric tables and do not make the team repeat retrieval just to
+    # discover which judgments are missing.
+    missing = {}
+    for row in rows:
+        qid = row["qid"]
+        for doc in row["ranking"][:max(k, 10, mrr_cutoff)]:
+            if doc not in qrels[qid]:
+                missing.setdefault((qid, doc), set()).add(row["name"])
+    if missing:
+        details = "\n".join(
+            f"- {qid}/{doc}: {', '.join(sorted(variants))}"
+            for (qid, doc), variants in sorted(missing.items())
+        )
+        raise ValueError(f"unjudged results ({len(missing)} query/document pairs):\n{details}")
     result = []
     for row in rows:
         judgments = qrels[row["qid"]]
         ranking = row["ranking"]
-        # Validate every evaluated position, including NDCG and MRR cutoffs.
-        if any(doc not in judgments for doc in ranking[:max(k, 10, mrr_cutoff)]):
-            raise ValueError(f"unjudged result in {row['name']}/{row['qid']}")
         metrics = evaluate_query(ranking, judgments, k=k, threshold=threshold,
                                  mrr_cutoff=mrr_cutoff)
         result.append({**row, **asdict(metrics),

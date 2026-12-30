@@ -71,8 +71,17 @@ class ExperimentTests(unittest.TestCase):
     def test_rescore_rejects_unjudged_ndcg_or_mrr_position(self):
         rows, _, _ = run_suite(lambda _: FakeEngine(), make_variants(),
                                self.queries, self.qrels, k=1)
-        with self.assertRaisesRegex(ValueError, "unjudged result"):
-            rescore_rankings(rows, {q["qid"]: {"B": 1} for q in self.queries}, k=1)
+        # Every affected query and document is listed once, including positions
+        # outside P@1 but inside NDCG@10/MRR@10.
+        labels = {"q1": {"B": 1}, "q2": {"A": 2}, "q3": {"B": 1}}
+        with self.assertRaisesRegex(ValueError, "unjudged results") as caught:
+            rescore_rankings(rows, labels, k=1)
+        message = str(caught.exception)
+        for pair in ("q1/A", "q2/B", "q3/A"):
+            self.assertEqual(message.count(pair), 1)
+        self.assertIn("3 query/document pairs", message)
+        self.assertIn("bm25", message)
+        self.assertIn("hybrid_rerank", message)
 
     def test_warmup_depth_and_repeats(self):
         spec = make_variants()[0]
