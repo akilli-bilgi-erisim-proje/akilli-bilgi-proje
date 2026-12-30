@@ -86,6 +86,8 @@ varsayılan ayarlar `backend/config.py` dosyasındadır.
    ollama pull qwen3:8b
    ```
 
+   Bu adım yalnızca Soru-Cevap sekmesi içindir. Ollama kurulu değilse Arama ve Karşılaştırma yine çalışır.
+
 ## Veri ve model hazırlığı
 
 Nihai veri (2.262 ihale) `data/processed` klasöründe hazırdır, indirme gerekmez. İki arama indeksi bir kez kurulur:
