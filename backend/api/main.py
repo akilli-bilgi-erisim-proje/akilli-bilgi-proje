@@ -14,7 +14,7 @@ from backend.retrieval.engine import SearchEngine
 
 logger = logging.getLogger(__name__)
 
-# En uzun 5 ilan yaklaşık 2.800 token tutuyor. Daha fazlası Ollama'nın varsayılan 4.096 sınırını aşabilir,
+# En uzun 5 ihale yaklaşık 2.800 token tutuyor. Daha fazlası Ollama'nın varsayılan 4.096 sınırını aşabilir,
 # bu durumda Ollama hata vermeden kaynakların bir kısmını atar.
 MAX_SOURCES = 5
 

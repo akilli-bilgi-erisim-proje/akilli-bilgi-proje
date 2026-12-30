@@ -128,7 +128,9 @@ class DenseRetriever:
         path = Path(path)
         path.mkdir(parents=True, exist_ok=True)
         tmp_index = path / "index.faiss.tmp"
-        self._faiss.write_index(self.index, str(tmp_index))
+        # NumPy writes the file: faiss.write_index/read_index use C fopen, which cannot open
+        # non-ASCII paths on Windows, e.g. "OneDrive\Masaüstü" on a Turkish system.
+        self._faiss.serialize_index(self.index).tofile(tmp_index)
         manifest = {
             "format": 2, "hash_scheme": HASH_SCHEME, "model": self.model_name, "revision": self.revision,
             "corpus_sha256": self.fingerprint, "index_sha256": _file_hash(tmp_index),
@@ -158,7 +160,7 @@ class DenseRetriever:
             raise ValueError("FAISS index checksum mismatch")
         encoder, faiss_module = _dependencies(meta["model"], meta.get("revision"),
                                                device, encoder, faiss_module)
-        index = faiss_module.read_index(str(index_path))
+        index = faiss_module.deserialize_index(np.fromfile(index_path, dtype=np.uint8))
         if index.ntotal != len(chunk_ids) or index.d != meta.get("dimension"):
             raise ValueError("FAISS index shape mismatch")
         return cls(chunk_ids, fingerprint, encoder, index, faiss_module,

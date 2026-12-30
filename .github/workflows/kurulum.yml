@@ -1,0 +1,66 @@
+# README'deki kurulum ve çalıştırma adımlarını temiz bir Windows ve Linux bilgisayarda dener.
+# Klasör adındaki Türkçe harf bilerek kondu: Türkçe Windows'ta masaüstünün yolu böyle olabiliyor.
+name: Kurulum testi
+
+on:
+  pull_request:
+    paths-ignore: ["docs/**", "data/qrels/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONIOENCODING: utf-8  # GitHub'ın Windows ekranı Türkçe harfleri varsayılan ayarla yazamaz.
+
+jobs:
+  kurulum:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: Masaüstü/proje
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: Masaüstü/proje
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Kurulum
+      - run: uv sync
+      - run: npm --prefix frontend ci
+
+      # Buradan sonraki adımlar, öncekilerden biri hata verse de çalışır. Böylece sorunların hepsi tek denemede görülür.
+      # Testler
+      - if: ${{ !cancelled() }}
+        run: uv run python -m unittest discover -s tests
+      - if: ${{ !cancelled() }}
+        run: node --test "frontend/tests/*.mjs"
+      - if: ${{ !cancelled() }}
+        run: npm --prefix frontend run build
+
+      # Veri ve model hazırlığı
+      - if: ${{ !cancelled() }}
+        run: uv run python -m backend.retrieval.build_bm25
+      - if: ${{ !cancelled() }}
+        run: uv run python -m backend.retrieval.prepare_hikmet build --docs data/processed/docs.jsonl --chunks data/processed/chunks.jsonl --dense-index data/index/dense_e5 --revision d128750597153bb5987e10b1c3493a34e5a4502a
+
+      # Çalıştırma: API açılana kadar beklenir, sonra dört yöntemle arama yapılır. Ollama kurulmadığı için soru-cevap denenmez.
+      - name: API'yi açıp arama yapma
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          uv run uvicorn backend.api.main:app > api.log 2>&1 &
+          curl --fail --silent --show-error --retry 60 --retry-delay 5 --retry-all-errors --output cevap.json \
+            "http://127.0.0.1:8000/api/compare?q=bisiklet%20yolu&k=3" || { cat api.log; exit 1; }
+          head -c 600 cevap.json

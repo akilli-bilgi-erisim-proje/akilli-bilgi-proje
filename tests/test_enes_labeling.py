@@ -127,7 +127,7 @@ class ProtectionTests(unittest.TestCase):
         (self.folder / "qrels.json").write_text(qrels.replace("1\n", "2\n"), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "sonradan|sonra değişmiş"):
             load_qrels(self.folder)
-        (self.folder / "qrels.json").write_text(qrels, encoding="utf-8")
+        (self.folder / "qrels.json").write_text(qrels, encoding="utf-8", newline="\n")
         (self.folder / "pool.json").write_text("başka havuz", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "bu havuza ait değil"):
             load_qrels(self.folder)
